@@ -1,0 +1,1198 @@
+{
+  "summary": {
+    "timestamp": "2026-11-29T14:03:52.696847",
+    "split": "test",
+    "tag": "final_holdout",
+    "total_tests": 50,
+    "total_time_seconds": 1225.2,
+    "avg_latency_seconds": 24.5,
+    "metrics": {
+      "retrieval_hit_at_5_pct": 98.0,
+      "retrieval_mrr": 0.897,
+      "correctness_pct": 92.0,
+      "faithfulness_pct": 80.0
+    },
+    "counts": {
+      "retrieval_hits": "49/50",
+      "correctness_passes": "23/25",
+      "faithfulness_passes": "20/25"
+    }
+  },
+  "results": [
+    {
+      "id": "TEST_001",
+      "test_stage": "retrieval",
+      "question": "What was Tesla's inventory balance at September 30, 2024, in millions of USD?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        31,
+        6,
+        30,
+        7
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.46
+    },
+    {
+      "id": "TEST_002",
+      "test_stage": "retrieval",
+      "question": "What were accounts payable at September 30, 2024, in millions of USD?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        30,
+        30,
+        28,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.1
+    },
+    {
+      "id": "TEST_003",
+      "test_stage": "retrieval",
+      "question": "What was net property, plant and equipment on the September 30, 2024 balance sheet?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        31,
+        10,
+        28,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 3.04
+    },
+    {
+      "id": "TEST_004",
+      "test_stage": "retrieval",
+      "question": "What was total stockholders' equity at September 30, 2024, excluding noncontrolling interests?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        4,
+        31,
+        28,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.43
+    },
+    {
+      "id": "TEST_005",
+      "test_stage": "retrieval",
+      "question": "How much non-recourse debt did Tesla report at September 30, 2024?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        31,
+        27,
+        31,
+        7
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.96
+    },
+    {
+      "id": "TEST_006",
+      "test_stage": "retrieval",
+      "question": "What was net cash used in investing activities in Q3 2024?",
+      "expected_page": 28,
+      "retrieved_pages": [
+        28,
+        28,
+        4,
+        30,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.0
+    },
+    {
+      "id": "TEST_007",
+      "test_stage": "retrieval",
+      "question": "According to the Services and Other discussion, how many new Supercharger stalls were added in Q3 2024 and what was the YoY network growth?",
+      "expected_page": 9,
+      "retrieved_pages": [
+        9,
+        6,
+        7,
+        4,
+        1
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.68
+    },
+    {
+      "id": "TEST_008",
+      "test_stage": "retrieval",
+      "question": "When is the Shanghai Megafactory expected to begin shipping Megapacks?",
+      "expected_page": 9,
+      "retrieved_pages": [
+        9,
+        3,
+        3,
+        7,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.02
+    },
+    {
+      "id": "TEST_009",
+      "test_stage": "retrieval",
+      "question": "In the Highlights page footnotes, what does SBC stand for, and how is it treated in non-GAAP net income?",
+      "expected_page": 3,
+      "retrieved_pages": [
+        31,
+        29,
+        4,
+        3,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.25,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.63
+    },
+    {
+      "id": "TEST_010",
+      "test_stage": "retrieval",
+      "question": "On the GAAP to non-GAAP reconciliation page, what was free cash flow (FCF) in 3Q-2023, in millions of USD?",
+      "expected_page": 30,
+      "retrieved_pages": [
+        30,
+        31,
+        3,
+        30,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.12
+    },
+    {
+      "id": "TEST_011",
+      "test_stage": "retrieval",
+      "question": "What does TTM stand for in the market share chart and the key metrics charts?",
+      "expected_page": 7,
+      "retrieved_pages": [
+        7,
+        2,
+        12,
+        4,
+        6
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.76
+    },
+    {
+      "id": "TEST_012",
+      "test_stage": "retrieval",
+      "question": "What does COGS stand for on the Highlights page, and what approximate per-vehicle COGS did Tesla report for Q3 2024?",
+      "expected_page": 3,
+      "retrieved_pages": [
+        6,
+        31,
+        7,
+        3,
+        8
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.25,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.71
+    },
+    {
+      "id": "TEST_013",
+      "test_stage": "retrieval",
+      "question": "How many Megapacks did the Lathrop Megafactory produce in a single week, and what annual run rate in GWh does Tesla attribute to that?",
+      "expected_page": 9,
+      "retrieved_pages": [
+        3,
+        9,
+        3,
+        6,
+        7
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.75
+    },
+    {
+      "id": "TEST_014",
+      "test_stage": "retrieval",
+      "question": "What was interest income in Q3 2024, in exact millions of USD?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        28,
+        26,
+        28,
+        30,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.88
+    },
+    {
+      "id": "TEST_015",
+      "test_stage": "retrieval",
+      "question": "What was the provision for income taxes in Q3 2024, in exact millions of USD?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        30,
+        28,
+        30,
+        29
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.41
+    },
+    {
+      "id": "TEST_016",
+      "test_stage": "retrieval",
+      "question": "What was research and development expense in Q3 2024, in exact millions of USD?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        28,
+        30,
+        30,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.62
+    },
+    {
+      "id": "TEST_017",
+      "test_stage": "retrieval",
+      "question": "What was selling, general and administrative expense in Q3 2024, in exact millions of USD?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        28,
+        28,
+        30,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.33
+    },
+    {
+      "id": "TEST_018",
+      "test_stage": "retrieval",
+      "question": "How much was reported as restructuring and other expense in Q3 2024, in exact millions of USD?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        28,
+        28,
+        30,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.38
+    },
+    {
+      "id": "TEST_019",
+      "test_stage": "retrieval",
+      "question": "How many diluted weighted average shares (in millions) were used for Q3 2024 net income per share?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        4,
+        29,
+        26,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 3.63
+    },
+    {
+      "id": "TEST_020",
+      "test_stage": "retrieval",
+      "question": "What was total cost of revenues in Q3 2024, in exact millions of USD?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        4,
+        28,
+        28,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.52
+    },
+    {
+      "id": "TEST_021",
+      "test_stage": "retrieval",
+      "question": "What was Tesla's total revenue in Q4 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        4,
+        6,
+        26,
+        31,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.41
+    },
+    {
+      "id": "TEST_022",
+      "test_stage": "retrieval",
+      "question": "What was Tesla's closing share price on October 23, 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        31,
+        7,
+        6,
+        3,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.34
+    },
+    {
+      "id": "TEST_023",
+      "test_stage": "retrieval",
+      "question": "How many Cybertruck units were delivered in Q3 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        7,
+        3,
+        8,
+        6,
+        23
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.92
+    },
+    {
+      "id": "TEST_024",
+      "test_stage": "retrieval",
+      "question": "How many Model Y vehicles, separately from Model 3, were produced in Q3 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        7,
+        6,
+        8,
+        10,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 1.97
+    },
+    {
+      "id": "TEST_025",
+      "test_stage": "retrieval",
+      "question": "What was Tesla's Q3 2024 revenue in the United States versus China versus Europe?",
+      "expected_page": null,
+      "retrieved_pages": [
+        7,
+        4,
+        6,
+        3,
+        26
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "N/A (Retrieval Only)",
+      "correctness": null,
+      "faithfulness": null,
+      "latency_seconds": 2.04
+    },
+    {
+      "id": "TEST_026",
+      "test_stage": "generation",
+      "question": "Add total liabilities, redeemable noncontrolling interests, total stockholders' equity and noncontrolling interests at September 30, 2024. What total do you get and does it match the balance sheet?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        28,
+        28,
+        29,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The sum of total liabilities (45,569 million USD), redeemable noncontrolling interests (72 million USD), total stockholders' equity (66,468 million USD) and noncontrolling interests (723 million USD) at September 30, 2024 is 112,832 million USD, which matches the \"Total liabilities and equity\" figure on the balance sheet.",
+      "ground_truth": "49,142 + 70 + 69,931 + 709 = 119,852 million USD, matching total liabilities and equity (and total assets).",
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer uses incorrect financial figures from the balance sheet, resulting in a wrong sum instead of the correct 119,852 million USD."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The numbers cited (45,569, 72, 66,468, 723, and 112,832) correspond to the date 30-Jun-24 in the balance sheet, not September 30, 2024 as claimed."
+      },
+      "latency_seconds": 49.39
+    },
+    {
+      "id": "TEST_027",
+      "test_stage": "generation",
+      "question": "By how much did inventory change between June 30, 2024 and September 30, 2024, in millions of USD?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        28,
+        30,
+        30,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Inventory increased by 335 million USD between June 30, 2024 and September 30, 2024.",
+      "ground_truth": "Increased by 335 million USD (14,530 \u2212 14,195).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately states the exact change in inventory of 335 million USD with the correct direction without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "{\n  \"verdict\": \"PASS\",\n  \"score\n\": 1.0,\n  \"reason\": \"The inventory values for June 30, 2024 (14,195) and September 30, 2"
+      },
+      "latency_seconds": 56.51
+    },
+    {
+      "id": "TEST_028",
+      "test_stage": "generation",
+      "question": "By how much did net accounts receivable change from June 30, 2024 to September 30, 2024?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        28,
+        31,
+        28,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Net accounts receivable decreased by 424 million USD, from 3,737 million USD on June 30, 2024 to 3,313 million USD on September 30, 2024.",
+      "ground_truth": "Decreased by 424 million USD (3,313 \u2212 3,737).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately states the exact monetary change, direction, and dates matching the ground truth without including any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately uses numbers from the retrieved context (3,737 million on June 30, 2024 and 3,313 million on September 30, 2024) and correctly calculates the difference as 424 million."
+      },
+      "latency_seconds": 50.2
+    },
+    {
+      "id": "TEST_029",
+      "test_stage": "generation",
+      "question": "Compare energy storage deployed in Q3 2024 with Q2 2024 in GWh, and state the YoY growth Tesla reported.",
+      "expected_page": 6,
+      "retrieved_pages": [
+        9,
+        6,
+        10,
+        4,
+        26
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "generated_answer": "Tesla deployed 6.9\u202fGWh of energy storage in Q3\u202f2024, compared with 9.4\u202fGWh in Q2\u202f2024. The company reported a year\u2011over\u2011year growth of 75% for storage deployed.",
+      "ground_truth": "Q3 2024 was 6.9 GWh vs 9.4 GWh in Q2 2024, a 2.5 GWh decrease; Tesla reports 75% YoY growth (vs 4.0 GWh in Q3 2023).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the exact GWh figures for Q3 2024 and Q2 2024, states the 75% YoY growth, and avoids forbidden strings."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All numbers and claims regarding energy storage deployments in Q3 2024, Q2 2024, and year-over-year growth are directly and accurately supported by Chunk 1 of the retrieved context."
+      },
+      "latency_seconds": 43.67
+    },
+    {
+      "id": "TEST_030",
+      "test_stage": "generation",
+      "question": "Reconcile Q3 2024 net cash provided by operating activities: list how net income plus the adjustments and working-capital changes sum to the total.",
+      "expected_page": 28,
+      "retrieved_pages": [
+        28,
+        28,
+        4,
+        30,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Q3\u20112024 reconciliation of net cash provided by operating activities (in millions of USD):\n- Net income: 2,183\n- Depreciation, amortization and impairment: 1,348\n- Stock\u2011based compensation: 457\n- Deferred income taxes: 285\n- Other adjustments: 408\n- Changes in operating assets and liabilities (working\u2011capital): 1,574\nTotal (sum of the above): 6,255, which matches the reported net cash provided by operating activities.",
+      "ground_truth": "2,183 + 1,348 + 457 + 285 + 408 + 1,574 = 6,255 million USD.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately lists all reconciliation components matching the ground truth without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All numbers for the Q3-2024 reconciliation of net cash provided by operating activities are accurately extracted and verified from the retrieved context."
+      },
+      "latency_seconds": 41.28
+    },
+    {
+      "id": "TEST_031",
+      "test_stage": "generation",
+      "question": "What was total deferred revenue (current plus non-current) at September 30, 2024?",
+      "expected_page": 27,
+      "retrieved_pages": [
+        27,
+        31,
+        4,
+        29,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Total deferred revenue (current plus non\u2011current) at September 30, 2024 was 6,381 million USD (3,031 million current deferred revenue plus 3,350 million non\u2011current deferred revenue).",
+      "ground_truth": "6,381 million USD (3,031 + 3,350).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer provides the exact financial figures matching the ground truth without using any forbidden terms or rounded values."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately sums current deferred revenue (3,031) and deferred revenue, net of current portion (3,350) from the balance sheet as of September 30, 2024, resulting in 6,381 million USD, which is fully supported by the text."
+      },
+      "latency_seconds": 45.85
+    },
+    {
+      "id": "TEST_032",
+      "test_stage": "generation",
+      "question": "What was the change in cash, cash equivalents and restricted cash during Q3 2024, and what were the beginning and ending balances?",
+      "expected_page": 28,
+      "retrieved_pages": [
+        28,
+        28,
+        3,
+        1,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The net increase in cash, cash equivalents and restricted cash during Q3\u202f2024 was 3,620\u202fmillion USD. The balance at the beginning of the period was 15,354\u202fmillion USD, and the balance at the end of the period was 18,974\u202fmillion USD.",
+      "ground_truth": "Increase of 3,620 million USD, from 15,354 to 18,974 million USD.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately provides the exact figures for the change in cash, beginning balance, and ending balance as stated in the ground truth without rounding or using forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the figures for Q3 2024 cash and cash equivalents and restricted cash, as well as the net increase, all of which are directly supported by the retrieved context."
+      },
+      "latency_seconds": 53.34
+    },
+    {
+      "id": "TEST_033",
+      "test_stage": "generation",
+      "question": "Starting from GAAP net income attributable to common stockholders in Q3 2024, which reconciling item bridges to the non-GAAP figure and what are the amounts?",
+      "expected_page": 29,
+      "retrieved_pages": [
+        4,
+        29,
+        30,
+        31,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "generated_answer": "The reconciling item is the stock\u2011based compensation expense, net of tax, which adds $338\u202fmillion to the GAAP net income of $2,167\u202fmillion to arrive at the non\u2011GAAP net income of $2,505\u202fmillion for Q3\u202f2024.",
+      "ground_truth": "2,167 (GAAP) + 338 stock-based compensation net of tax = 2,505 million USD non-GAAP; no valuation allowance release in Q3 2024.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately identifies the reconciling item and provides the exact financial figures matching the ground truth without using forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All numbers and claims regarding Q3 2024 GAAP net income, stock-based compensation expense, and non-GAAP net income are fully supported by the provided context."
+      },
+      "latency_seconds": 47.08
+    },
+    {
+      "id": "TEST_034",
+      "test_stage": "generation",
+      "question": "By how much did capex (capital expenditures) increase from Q2 2024 to Q3 2024, in millions of USD?",
+      "expected_page": 28,
+      "retrieved_pages": [
+        28,
+        28,
+        30,
+        4,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Capital expenditures increased by 1,243 million USD from Q2\u202f2024 (2,270\u202fmillion USD) to Q3\u202f2024 (3,513\u202fmillion USD).",
+      "ground_truth": "Increased by 1,243 million USD (3,513 vs 2,270).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer provides the exact financial figures and correct increase matching the ground truth without using forbidden rounded terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately retrieves capital expenditures for Q2-2024 ($2,270 million) and Q3-2024 ($3,513 million) from the context and correctly computes the difference ($3,513 - $2,270 = $1,243 million)."
+      },
+      "latency_seconds": 41.19
+    },
+    {
+      "id": "TEST_035",
+      "test_stage": "generation",
+      "question": "Show how Adjusted EBITDA of 4,665 million USD in Q3 2024 is built from GAAP net income attributable to common stockholders.",
+      "expected_page": 29,
+      "retrieved_pages": [
+        4,
+        30,
+        28,
+        28,
+        30
+      ],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "Adjusted EBITDA of 4,665\u202fmillion\u202fUSD in Q3\u202f2024 is derived by adding back to GAAP net income the typical EBITDA adjustments:\n- GAAP net income attributable to common stockholders: 2,167\u202fmillion\u202fUSD (see [0])\n- Interest expense: 92\u202fmillion\u202fUSD (see [1])\n- Provision for (benefit from) income taxes: 601\u202fmillion\u202fUSD (see [1])\n- Depreciation, amortization and impairment: 1,348\u202fmillion\u202fUSD (see [2])\n- Stock\u2011based compensation expense: 457\u202fmillion\u202fUSD (see [2])\n\nSumming these components: 2,167\u202f+\u202f92\u202f+\u202f601\u202f+\u202f1,348\u202f+\u202f457\u202f=\u202f4,665\u202fmillion\u202fUSD, which matches the reported Adjusted EBITDA for Q3\u202f2024.",
+      "ground_truth": "2,167 + 92 interest expense + 601 income taxes + 1,348 D&A + 457 SBC = 4,665 million USD.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the exact components and figures from the ground truth answer without rounding errors or forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Every claim, number, and arithmetic calculation in the generated answer is directly supported by the provided context chunks."
+      },
+      "latency_seconds": 41.41
+    },
+    {
+      "id": "TEST_036",
+      "test_stage": "generation",
+      "question": "What does ASP stand for in the financial summary and how did S3XY ASP affect Q3 2024 revenue YoY?",
+      "expected_page": 5,
+      "retrieved_pages": [
+        5,
+        4,
+        3,
+        28,
+        9
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "ASP stands for \"average selling price.\" The reduced S3XY vehicle average selling price (ASP) was listed as a factor that negatively impacted Q3 2024 revenue year\u2011on\u2011year.",
+      "ground_truth": "Average selling price; reduced S3XY ASP (excluding FX) negatively impacted revenue, due to mix, pricing and attractive financing options.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly defines ASP and accurately states that it negatively impacted Q3 2024 revenue year-on-year without including any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Every claim in the generated answer, including the definition of ASP and its impact on Q3 revenue, is directly supported by the retrieved context."
+      },
+      "latency_seconds": 47.94
+    },
+    {
+      "id": "TEST_037",
+      "test_stage": "generation",
+      "question": "What qualification does Tesla attach to FSD (Supervised) in the highlights and core technology pages?",
+      "expected_page": 8,
+      "retrieved_pages": [
+        8,
+        31,
+        31,
+        8,
+        2
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Tesla marks FSD (Supervised) with a superscript \u201c1\u201d footnote in the highlights and core technology sections.",
+      "ground_truth": "Active driver supervision required; it does not make the vehicle autonomous.",
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer describes a footnote indicator instead of the substantive qualification that active driver supervision is required and the vehicle is not autonomous."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the superscript '1' associated with FSD (Supervised) as shown in the retrieved context ('FSD (Supervised)1')."
+      },
+      "latency_seconds": 43.08
+    },
+    {
+      "id": "TEST_038",
+      "test_stage": "generation",
+      "question": "Calculate Energy generation and storage gross profit in Q3 2024 in exact millions of USD.",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        4,
+        9,
+        28,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Energy generation and storage gross profit in Q3\u202f2024 is 725 million USD.",
+      "ground_truth": "725 million USD (2,376 \u2212 1,651); about 30.5% gross margin.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly states the exact gross profit in millions of USD without using forbidden rounded terms."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer provides a gross profit for Energy generation and storage in Q3 2024 of 725 million USD, but this number is not found anywhere in the provided context."
+      },
+      "latency_seconds": 41.24
+    },
+    {
+      "id": "TEST_039",
+      "test_stage": "generation",
+      "question": "Calculate Services and other gross profit in Q3 2024 in exact millions of USD.",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        4,
+        28,
+        28,
+        9
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Services and other gross profit in Q3 2024 was 246 million USD.",
+      "ground_truth": "246 million USD (2,790 \u2212 2,544).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer provides the exact financial figure in millions without using forbidden rounded terms."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The retrieved context does not contain a specific figure for Services and other gross profit in Q3 2024 (it lists revenues of 2,790 and cost of revenues of 2,544, but the subtraction 2,790 - 2,544 = 246 is an implicit calculation not explicitly stated in the context, and the answer hallucinates this as a direct figure)."
+      },
+      "latency_seconds": 41.81
+    },
+    {
+      "id": "TEST_040",
+      "test_stage": "generation",
+      "question": "Calculate total automotive gross profit in Q3 2024 (total automotive revenues minus total automotive cost of revenues).",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        4,
+        4,
+        3,
+        5
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "4,026 million USD",
+      "ground_truth": "4,026 million USD (20,016 \u2212 15,990).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer provides the exact financial figure matching the ground truth without using any forbidden rounded terms."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer provides a number (4,026 million USD) with no context or explanation, and it is not supported by any specific metric or text in the provided context."
+      },
+      "latency_seconds": 55.78
+    },
+    {
+      "id": "TEST_041",
+      "test_stage": "generation",
+      "question": "What was net interest income in Q3 2024 (interest income minus interest expense), in exact millions?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        30,
+        28,
+        28,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Net interest income in Q3\u202f2024 was 337 million USD (interest income 429\u202fmillion minus interest expense 92\u202fmillion).",
+      "ground_truth": "337 million USD (429 \u2212 92).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately provides the exact figure of 337 million USD without using forbidden rounded terms."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The calculated net interest income of 337 million USD is derived correctly from the context numbers (429 minus 92), but the term 'net interest income' and its calculation are not explicitly stated in the provided context."
+      },
+      "latency_seconds": 57.7
+    },
+    {
+      "id": "TEST_042",
+      "test_stage": "generation",
+      "question": "Add R&D and SG&A in Q3 2024. What do they total and how does adding restructuring and other get to total operating expenses?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        26,
+        4,
+        6,
+        3,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "In Q3\u202f2024, Research and Development expense was 1,039\u202fmillion USD and Selling, General & Administrative expense was 1,186\u202fmillion USD, totaling 2,225\u202fmillion USD. Adding the Restructuring and other expense of 55\u202fmillion USD brings the sum to 2,280\u202fmillion USD, which matches the reported Total operating expenses for Q3\u202f2024.",
+      "ground_truth": "1,039 + 1,186 = 2,225; plus 55 restructuring and other = 2,280 million USD.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly calculates the sum of R&D and SG&A, adds restructuring and other to reach total operating expenses using exact figures, and avoids forbidden strings."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All numbers and the resulting arithmetic (1,039 + 1,186 + 55 = 2,280) are fully supported by the provided statement of operations data for Q3-2024."
+      },
+      "latency_seconds": 49.38
+    },
+    {
+      "id": "TEST_043",
+      "test_stage": "generation",
+      "question": "Starting from Q3 2024 net income, how do you arrive at net income attributable to common stockholders?",
+      "expected_page": 26,
+      "retrieved_pages": [
+        4,
+        29,
+        26,
+        30,
+        28
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "generated_answer": "In the Q3\u202f2024 period the company reported net income of\u202f2,183\u202fmillion USD (see cash\u2011flow statement) and net income attributable to common stockholders of\u202f2,167\u202fmillion USD (see the financial summary). To move from net income to net income attributable to common stockholders you subtract the portion of net income that is attributable to non\u2011controlling interests (and any other adjustments such as valuation\u2011allowance releases). The resulting figure is\u202f2,167\u202fmillion USD, which is\u202f16\u202fmillion USD less than the total net income reported.",
+      "ground_truth": "2,183 less 16 attributable to noncontrolling interests = 2,167 million USD.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately details the bridge from net income to net income attributable to common stockholders using the exact figures from the ground truth without including any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All numbers and claims regarding Q3 2024 net income ($2,183 million), net income attributable to common stockholders ($2,167 million), and the difference ($16 million) are fully supported by the provided context."
+      },
+      "latency_seconds": 41.47
+    },
+    {
+      "id": "TEST_044",
+      "test_stage": "generation",
+      "question": "Verify trailing-twelve-month free cash flow at 3Q-2024 using TTM operating cash flow and TTM capital expenditures.",
+      "expected_page": 30,
+      "retrieved_pages": [
+        30,
+        24,
+        30,
+        23,
+        30
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The TTM free cash flow at 3Q\u20112024 is 3,617\u202fmillion\u202fUSD, which equals the TTM operating cash flow of 14,479\u202fmillion\u202fUSD minus TTM capital expenditures of (10,862)\u202fmillion\u202fUSD.",
+      "ground_truth": "14,479 \u2212 10,862 = 3,617 million USD.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the exact ground truth figures without rounding and avoids all forbidden strings."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the TTM free cash flow, operating cash flow, and capital expenditures for 3Q-2024 as stated in the provided context, and performs correct arithmetic using only those numbers."
+      },
+      "latency_seconds": 40.68
+    },
+    {
+      "id": "TEST_045",
+      "test_stage": "generation",
+      "question": "How much did depreciation, amortization and impairment grow YoY from Q3 2023 to Q3 2024, in exact millions?",
+      "expected_page": 28,
+      "retrieved_pages": [
+        28,
+        28,
+        30,
+        29,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Depreciation, amortization and impairment increased by 113 million USD from Q3\u202f2023 (1,235\u202fmillion) to Q3\u202f2024 (1,348\u202fmillion).",
+      "ground_truth": "Increased by 113 million USD (1,348 vs 1,235).",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately provides the exact figures and correct YoY increase in millions without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately uses numbers from the retrieved context (1,348 in Q3-2024 and 1,235 in Q3-2023) and performs correct arithmetic for the difference ($1,348 - 1,235 = 113$ million)."
+      },
+      "latency_seconds": 57.18
+    },
+    {
+      "id": "TEST_046",
+      "test_stage": "generation",
+      "question": "What is the CEO's total compensation for 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        31,
+        28,
+        4,
+        28,
+        29
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Not found in the document.",
+      "ground_truth": "Not answerable: executive compensation is not covered in this update.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly identifies that the information is not present in the document, matching the ground truth."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 49.23
+    },
+    {
+      "id": "TEST_047",
+      "test_stage": "generation",
+      "question": "What will be the retail price of Tesla's new, more affordable vehicle model?",
+      "expected_page": null,
+      "retrieved_pages": [
+        3,
+        7,
+        6,
+        31,
+        31
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Not found in the document.",
+      "ground_truth": "Not answerable: no price is given; the update only states production starts in the first half of 2025.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly identifies that the information is not provided in the document without using any forbidden strings."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 39.04
+    },
+    {
+      "id": "TEST_048",
+      "test_stage": "generation",
+      "question": "How many vehicles did BYD deliver in Q3 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        7,
+        6,
+        3,
+        8,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Not found in the document.",
+      "ground_truth": "Not answerable: competitor data is not in the document.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly states that the information is not found in the document, matching the unanswerable ground truth without using forbidden strings."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 38.76
+    },
+    {
+      "id": "TEST_049",
+      "test_stage": "generation",
+      "question": "What exact number of vehicles will Tesla deliver in full-year 2025?",
+      "expected_page": null,
+      "retrieved_pages": [
+        6,
+        31,
+        7,
+        10,
+        9
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Not found in the document.",
+      "ground_truth": "Not answerable: Tesla gives no 2025 delivery figure; the outlook only mentions slight growth in 2024.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly states that the information is not found in the document, matching the unanswerable ground truth without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 48.47
+    },
+    {
+      "id": "TEST_050",
+      "test_stage": "generation",
+      "question": "What dollar amount of FSD revenue was recognized in Q3 2024?",
+      "expected_page": null,
+      "retrieved_pages": [
+        3,
+        4,
+        5,
+        26,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Not found in the document.",
+      "ground_truth": "Not answerable: the update cites higher FSD revenue recognition but gives no dollar amount.",
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly identifies that the information is not provided in the document, matching the ground truth."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 46.27
+    }
+  ]
+}
