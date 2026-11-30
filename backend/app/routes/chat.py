@@ -12,6 +12,7 @@ from app.auth import get_current_user
 from app.db.postgres import ChatMessage, ChatSession, get_db
 from app.retreival import answer_question
 from app.retrieval.generator import summarize_messages
+from app.observability.tracer import LANGFUSE_ENABLED
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/chat", tags=["chat"])
@@ -38,6 +39,7 @@ class ChatResponse(BaseModel):
     answer: str
     confidence: str
     citations: List[CitationOut]
+    trace_id: Optional[str] = None      # Langfuse trace ID for feedback
 
 
 class ChatHistoryItem(BaseModel):
@@ -140,7 +142,9 @@ def chat(
 
     msg_query = db.query(ChatMessage).filter(ChatMessage.session_id == session.id)
     if session.last_summarized_at is not None:
-        msg_query = msg_query.filter(ChatMessage.created_at > session.last_summarized_at)
+        msg_query = msg_query.filter(
+            ChatMessage.created_at > session.last_summarized_at
+        )
     recent = msg_query.order_by(ChatMessage.created_at.asc()).all()
     history = [{"role": m.role, "content": m.content} for m in recent]
 
@@ -179,8 +183,55 @@ def chat(
     )
     background_tasks.add_task(_update_summary_if_needed, session.id, db_url)
 
+    # Get the Langfuse trace_id if tracing is active
+    trace_id = None
+    if LANGFUSE_ENABLED:
+        try:
+            from langfuse import get_client
+            trace_id = get_client().get_current_trace_id()
+        except Exception:
+            pass
+
     return ChatResponse(
         answer=result["answer"],
         confidence=result["confidence"],
         citations=[CitationOut(**c) for c in citations_raw],
+        trace_id=trace_id,
     )
+
+
+# ---------------------------------------------------------------------------
+# Step 8: User Feedback Endpoint
+# ---------------------------------------------------------------------------
+
+
+class FeedbackRequest(BaseModel):
+    trace_id: str  # Langfuse trace ID returned by the chat endpoint
+    rating: int  # +1 = thumbs up, -1 = thumbs down
+    comment: Optional[str] = ""  # Optional short note from user
+
+
+@router.post("/feedback")
+def submit_feedback(
+    req: FeedbackRequest,
+    user_id: str = Depends(get_current_user),
+):
+    if req.rating not in (1, -1):
+        raise HTTPException(status_code=400, detail="rating must be +1 or -1")
+
+    if LANGFUSE_ENABLED:
+        try:
+            from langfuse import Langfuse
+
+            client = Langfuse()
+            client.create_score(
+                trace_id=req.trace_id,
+                name="user_feedback",
+                value=float(req.rating),
+                comment=req.comment or "",
+            )
+            client.flush()
+        except Exception as exc:
+            logger.warning("Langfuse score upload failed: %s", exc)
+
+    return {"status": "ok", "trace_id": req.trace_id, "rating": req.rating}

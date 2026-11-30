@@ -91,6 +91,7 @@ export interface ChatResponse {
   answer: string;
   confidence: string;
   citations: Citation[];
+  trace_id: string | null;    // Langfuse trace ID — used for thumbs up/down
 }
 
 export async function chat(
@@ -100,5 +101,16 @@ export async function chat(
   return request<ChatResponse>("/api/chat/", {
     method: "POST",
     body: JSON.stringify({ query:question, doc_ids: docIds }),
+  });
+}
+
+export async function submitFeedback(
+  traceId: string,
+  rating: 1 | -1,
+  comment?: string
+): Promise<void> {
+  await request<{ status: string }>("/api/chat/feedback", {
+    method: "POST",
+    body: JSON.stringify({ trace_id: traceId, rating, comment: comment ?? "" }),
   });
 }

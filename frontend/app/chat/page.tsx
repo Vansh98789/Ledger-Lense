@@ -12,12 +12,15 @@ import {
   Quote,
   Loader2,
   Bot,
+  ThumbsUp,
+  ThumbsDown,
 } from "lucide-react";
 import {
   isAuthenticated,
   listDocuments,
   chat,
   signout,
+  submitFeedback,
   type Document,
   type Citation,
 } from "@/lib/api";
@@ -28,6 +31,8 @@ interface Message {
   text: string;
   confidence?: string;
   citations?: Citation[];
+  trace_id?: string | null;      // from Langfuse — used for feedback buttons
+  feedback?: 1 | -1 | null;     // what the user rated this message
 }
 
 const SAMPLE_PROMPTS = [
@@ -94,6 +99,8 @@ function ChatApp() {
           text: res.answer,
           confidence: res.confidence,
           citations: res.citations,
+          trace_id: res.trace_id,
+          feedback: null,
         },
       ]);
     } catch (err: unknown) {
@@ -112,6 +119,19 @@ function ChatApp() {
   function handleSend(e: FormEvent) {
     e.preventDefault();
     sendQuestion(input.trim());
+  }
+
+  async function handleFeedback(msgIndex: number, rating: 1 | -1) {
+    const msg = messages[msgIndex];
+    if (!msg.trace_id || msg.feedback !== null) return;
+    setMessages((prev) =>
+      prev.map((m, i) => (i === msgIndex ? { ...m, feedback: rating } : m))
+    );
+    try {
+      await submitFeedback(msg.trace_id, rating);
+    } catch {
+      // silently ignore — feedback is best-effort
+    }
   }
 
   return (
@@ -262,6 +282,36 @@ function ChatApp() {
                             >
                               Confidence: {msg.confidence}
                             </span>
+
+                            {/* Feedback buttons — only shown if trace_id exists */}
+                            {msg.trace_id && (
+                              <div className="flex items-center gap-1 ml-1">
+                                <button
+                                  onClick={() => handleFeedback(messages.indexOf(msg), 1)}
+                                  disabled={msg.feedback !== null && msg.feedback !== undefined}
+                                  title="Good answer"
+                                  className={`p-1 rounded-md transition-colors ${
+                                    msg.feedback === 1
+                                      ? "text-emerald-400 bg-emerald-500/10"
+                                      : "text-slate-500 hover:text-emerald-400 hover:bg-emerald-500/10"
+                                  } disabled:opacity-40 cursor-pointer`}
+                                >
+                                  <ThumbsUp className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  onClick={() => handleFeedback(messages.indexOf(msg), -1)}
+                                  disabled={msg.feedback !== null && msg.feedback !== undefined}
+                                  title="Bad answer"
+                                  className={`p-1 rounded-md transition-colors ${
+                                    msg.feedback === -1
+                                      ? "text-red-400 bg-red-500/10"
+                                      : "text-slate-500 hover:text-red-400 hover:bg-red-500/10"
+                                  } disabled:opacity-40 cursor-pointer`}
+                                >
+                                  <ThumbsDown className="w-3.5 h-3.5" />
+                                </button>
+                              </div>
+                            )}
                           </div>
                         )}
 
