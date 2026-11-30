@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_groq import ChatGroq
 
+from app.observability.tracer import observe
 from config.setting import GROQ_API_KEY
 
 DEFAULT_QA_MODEL = "openai/gpt-oss-120b"
@@ -133,6 +134,7 @@ def summarize_messages(
     return str(response.content).strip()
 
 
+@observe(as_type="generation", name="groq_generate_answer")
 def generate_answer(
     question: str,
     chunks: List[Dict[str, Any]],

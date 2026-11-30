@@ -1,6 +1,7 @@
 from typing import Any, Dict, List, Optional
 
 from app.db.chroma_intergration import DEFAULT_COLLECTION
+from app.observability.tracer import langfuse_context, observe
 from app.retrieval.generator import (
     generate_answer,
     not_need_retreival,
@@ -11,6 +12,7 @@ from app.retrieval.hybrid import hybrid_search
 from app.retrieval.reranker import rerank_chunks
 
 
+@observe(name="hybrid_retrieval")
 def retrieve(
     query: str,
     user_id: str,
@@ -32,6 +34,7 @@ def retrieve(
     return rerank_chunks(query=query, chunks=candidates, top_k=top_k)
 
 
+@observe(name="financial_qa_query")
 def answer_question(
     query: str,
     user_id: str,
@@ -44,6 +47,16 @@ def answer_question(
     collection_name: str = DEFAULT_COLLECTION,
     prompt_version: str = "v1",
 ) -> Dict[str, Any]:
+
+    langfuse_context.update_current_trace(
+        user_id=user_id,
+        tags=["rag", "financial_qa", prompt_version],
+        metadata={
+            "doc_ids": doc_ids or [],
+            "prompt_version": prompt_version,
+            "has_history": bool(history),
+        },
+    )
 
     if not_need_retreival(
         query, prompt_version=prompt_version, summary=summary, history=history
