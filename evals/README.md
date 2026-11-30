@@ -45,10 +45,20 @@ evals/
 │   ├── changelog.md                     # Iteration log tracking every tuned run
 │   ├── baseline.json                    # Locked baseline score snapshot
 │   └── runs/                            # Versioned run results (.json)
-├── step_6_ci_guard/                     # [Next] Automated regression gatekeeper
-├── step_7_monitoring/                   # [Pending] Production telemetry
-├── step_8_feedback_loop/                # [Pending] Failure capture system
-└── step_9_safety/                       # [Pending] Prompt injection & adversarial guardrails
+├── step_6_ci_guard/                     # Automated CI/CD regression guard
+│   └── regression_check.py              # Enforces >=85% quality thresholds
+├── step_7_monitoring/                   # Production telemetry with Langfuse
+│   ├── monitor.md                       # Latency, waterfall traces & dashboards
+│   └── verify_tracing.py                # Telemetry verification harness
+├── step_8_feedback_loop/                # Closed-loop user feedback triage
+│   ├── triage_feedback.py               # Weekly judge-assisted failure filter
+│   ├── candidates.json                  # Triaged candidate test cases
+│   └── README.md                        # Feedback API spec and workflow
+└── step_9_safety/                       # Adversarial red-teaming & guardrails
+    ├── safety_cases.json                # 50 red-team attack cases
+    ├── run_safety.py                    # Automated safety test runner
+    ├── safety_report.md                 # 100.0% compliance audit report
+    └── README.md                        # Threat model and runner guide
 ```
 
 ---
