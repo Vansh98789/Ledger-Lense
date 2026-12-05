@@ -2,7 +2,7 @@ from typing import Any, Dict, List, Optional
 
 from langchain_core.tools import tool
 
-from app.db.chroma_integration import DEFAULT_COLLECTION, _format_chunk, get_collection
+from app.db.chroma_integration import DEFAULT_COLLECTION, fetch_chunks_by_page
 from app.observability.tracer import observe
 
 
@@ -57,25 +57,19 @@ def make_retrieval_tools(
     def get_document_page(page_number: int) -> str:
         """Fetch all chunks from a specific page number of the selected financial document(s).
         Use this when a retrieved table is split across chunks, lacks column headers/units, or references another page."""
-        collection = get_collection(collection_name)
-        filters: List[Dict[str, Any]] = [
-            {"user_id": str(user_id)},
-            {"page_number": int(page_number)},
-        ]
-        if doc_ids:
-            filters.append({"doc_id": {"$in": [str(d) for d in doc_ids]}})
+        page_chunks = fetch_chunks_by_page(
+            user_id=user_id,
+            page_number=int(page_number),
+            doc_ids=doc_ids,
+            collection_name=collection_name,
+        )
 
-        res = collection.get(where={"$and": filters})
-        ids = res.get("ids") or []
-        docs = res.get("documents") or []
-        metas = res.get("metadatas") or []
-
-        if not ids:
+        if not page_chunks:
             return f"No content found on page {page_number}."
 
         lines: List[str] = []
-        for cid, content, meta in zip(ids, docs, metas):
-            chunk = _format_chunk(cid, content, meta or {})
+        for chunk in page_chunks:
+            cid = chunk["id"]
             if cid not in collected_chunks:
                 collected_chunks[cid] = chunk
             lines.append(

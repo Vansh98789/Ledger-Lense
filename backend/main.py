@@ -5,6 +5,7 @@ import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.db.chroma_integration import init_vector_store
 from app.db.postgres import init_db
 from app.embedding import get_embedding_model
 from app.retrieval.reranker import get_reranker_model
@@ -15,6 +16,7 @@ from app.routes import auth_router, chat_router, documents_router
 async def lifespan(app: FastAPI):
     # --- Startup: create tables + warm up local ONNX models once ---
     init_db()
+    init_vector_store()  # enables pgvector and creates the chunk table on Postgres
     get_embedding_model()
     get_reranker_model()
     yield

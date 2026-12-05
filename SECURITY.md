@@ -15,7 +15,7 @@ Use GitHub's private reporting: **Security tab → Report a vulnerability**. Ple
 
 | Area | Control | Where |
 |---|---|---|
-| Tenant isolation | Every vector query is filtered by `user_id` (and optional `doc_id`); `user_id` comes from the JWT, never the request body | [`db/chroma_integration.py`](backend/app/db/chroma_integration.py), [`auth.py`](backend/app/auth.py) |
+| Tenant isolation | Every vector query is filtered by `user_id` (and optional `doc_id`); `user_id` comes from the JWT, never the request body | [`db/chroma_integration.py`](backend/app/db/chroma_integration.py), [`db/pgvector_store.py`](backend/app/db/pgvector_store.py), [`auth.py`](backend/app/auth.py) |
 | Agent scope | Retrieval tools are built per request with `user_id` baked in, so the model cannot choose another user | [`agent/tools/extraction.py`](backend/app/agent/tools/extraction.py) |
 | Passwords and tokens | bcrypt hashing; JWT HS256 with 24 h expiry | [`auth.py`](backend/app/auth.py) |
 | Uploads | `.pdf` extension, `%PDF-` header check, 25 MB cap | [`routes/documents.py`](backend/app/routes/documents.py) |
@@ -44,7 +44,7 @@ Two failures were found and fixed during testing (SEC-004 prompt disclosure, SEC
 |---|---|
 | Safety suite not re-run after the agent and `v3` prompt | The recorded run (2026-11-30) used prompt `v2` |
 | `JWT_SECRET` falls back to a development value (with a startup warning) | Set a 32+ character secret; with `ENVIRONMENT=production` the app refuses to start without one |
-| Uploaded PDFs are stored unencrypted | Local disk in development, R2 in production |
+| Uploaded PDFs and their text chunks are stored without application-level encryption | Local disk and local files in development; Neon Object Storage and Neon Postgres in production, which rely on Neon's own protections |
 | No rate limiting on the API | Add it before public exposure |
 | Document text is sent to third-party LLM and vision APIs (Groq, Gemini) | Do not upload confidential files unless that is acceptable |
 
@@ -53,3 +53,4 @@ Two failures were found and fixed during testing (SEC-004 prompt disclosure, SEC
 1. Set a strong `JWT_SECRET`, and set `FRONTEND_ORIGIN` to your real origin.
 2. Rotate any key that was ever shared or committed.
 3. Keep `backend/.env`, `ledgerlens.db`, `chroma_db/` and `data/uploads/` out of version control.
+4. In production set `DATABASE_URL` and all four `R2_*` values. If any is missing, the app silently falls back to local files, which a host such as Render deletes on restart.

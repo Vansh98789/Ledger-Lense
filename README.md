@@ -87,7 +87,7 @@ Two ACME cases crashed on API rate limits and count as failures. On the 23 that 
 flowchart LR
     subgraph Ingest[Ingestion]
         P[PDF] --> X[Extract<br/>text, tables, OCR,<br/>charts via vision model]
-        X --> K[Chunk by type] --> E[Embed] --> V[(Chroma)]
+        X --> K[Chunk by type] --> E[Embed] --> V[(pgvector<br/>on Neon)]
     end
     subgraph Ask[Question answering]
         Q[Question] --> R{Router}
@@ -180,7 +180,7 @@ Full guide: [evals/README.md](evals/README.md) · Methodology: [EVAL.md](evals/d
 | Evaluation | Golden set, frozen holdout, LLM judge validated at 88% ([evals](evals/README.md)) |
 | MLOps | CI quality gate, Langfuse tracing, feedback-to-test loop |
 | Security | Tenant isolation, red-team suite, documented gaps ([SECURITY.md](SECURITY.md)) |
-| Backend | FastAPI, JWT auth, background ingestion, SQLite or Postgres, R2 ([backend](backend/README.md)) |
+| Backend | FastAPI, JWT auth, background ingestion, Neon Postgres with pgvector and Neon Object Storage, SQLite locally ([backend](backend/README.md)) |
 | Frontend | Next.js 16, React 19, Tailwind 4 ([frontend](frontend/README.md)) |
 | Debugging and honesty | Failures, causes and fixes recorded in changelogs, weak metrics reported as weak |
 
@@ -191,7 +191,7 @@ Full guide: [evals/README.md](evals/README.md) · Methodology: [EVAL.md](evals/d
 | Backend | FastAPI, SQLAlchemy, Uvicorn |
 | Agent | LangGraph, LangChain |
 | Models | Groq `openai/gpt-oss-120b` (answers), Gemini (vision, eval judge), fastembed `bge-small-en-v1.5`, MiniLM cross-encoder |
-| Retrieval | ChromaDB, `rank-bm25` |
+| Retrieval | pgvector on Neon (local Chroma in development), `rank-bm25` |
 | Extraction | PyMuPDF, Tesseract |
 | Frontend | Next.js 16, React 19, TypeScript, Tailwind CSS 4 |
 | Ops | Langfuse, GitHub Actions, Docker |

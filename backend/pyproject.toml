@@ -18,6 +18,7 @@ dependencies = [
     "langchain-groq>=1.2.1",
     "langfuse>=5.2.0",
     "langgraph>=1.2.25",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pydantic[email]>=2.14.4",
     "pyjwt>=2.15.1",

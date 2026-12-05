@@ -4,7 +4,7 @@ Vector search finds meaning. BM25 finds exact terms. Using both avoids missing e
 
 | | Strong at | Weak at |
 |---|---|---|
-| Vector (Chroma) | Paraphrases ("profitability" and "gross margin") | Exact years, tickers, codes |
+| Vector (pgvector, or Chroma locally) | Paraphrases ("profitability" and "gross margin") | Exact years, tickers, codes |
 | BM25 (`rank-bm25`) | Exact words, numbers, table headers | Synonyms |
 
 ```mermaid

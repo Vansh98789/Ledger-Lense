@@ -15,7 +15,7 @@ from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
-from app.db.postgres import Document, get_db
+from app.db.postgres import DATABASE_URL, Document, get_db
 from app.ingestion import ingest_document
 from app.storage import load_pdf, save_pdf
 
@@ -129,12 +129,8 @@ async def upload_document(
     db.add(doc)
     db.commit()
 
-    import os
-
-    db_url = (
-        os.getenv("DATABASE_URL")
-        or f"sqlite:///{__import__('pathlib').Path(__file__).resolve().parents[2] / 'ledgerlens.db'}"
-    )
+    # Already normalized to postgresql+psycopg:// (or the SQLite fallback)
+    db_url = DATABASE_URL
     background_tasks.add_task(_run_ingestion, storage_key, doc_id, user_id, db_url)
 
     return UploadResponse(doc_id=doc_id, status="QUEUED")

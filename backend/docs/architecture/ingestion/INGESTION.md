@@ -17,7 +17,7 @@ flowchart LR
 | `clean_extracted_items` | this page | Drops empty items, per-page duplicates, text overlapping tables or charts by 70% or more |
 | `chunk_document_items` | [CHUNKING](CHUNKING.md) | Chunks per type |
 | `embed_texts` | [EMBEDDING](EMBEDDING.md) | 384-dim vectors |
-| `upsert_chunks` | [CHROMA](CHROMA.md) | Stored by `user_id` and `doc_id` |
+| `upsert_chunks` | [VECTOR_STORE](VECTOR_STORE.md) | Stored by `user_id` and `doc_id` |
 
 Returns `doc_id`, `user_id`, `extracted_count`, `cleaned_count`, `chunk_count`, `upserted_count`. It returns zero counts early if nothing survives a stage.
 

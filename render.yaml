@@ -11,9 +11,9 @@
 #
 # A free web service spins down after 15 minutes without traffic and its disk
 # is wiped on every restart, so all state lives in external services:
-#   DATABASE_URL   -> Postgres (Neon)
-#   CHROMA_*       -> Chroma Cloud (vector store)
-#   R2_*           -> S3-compatible storage for PDFs (Backblaze B2)
+#   DATABASE_URL   -> Neon Postgres: users, chats and the pgvector chunk table
+#   R2_*           -> Neon Object Storage (S3-compatible): uploaded PDFs
+# Everything lives in one Neon project, so no Chroma or other vector service.
 # Keep the service awake by pinging /health every 5 minutes (UptimeRobot).
 # Variables marked `sync: false` are prompted for in the Render dashboard
 # when you create the Blueprint. They are never stored in git.
@@ -44,21 +44,17 @@ services:
         sync: false
       # Neon Postgres. Paste the connection string as Neon shows it
       # (postgresql://...); the app converts it to the psycopg v3 scheme.
+      # With a Postgres URL the app stores vectors in pgvector automatically
+      # (it enables the extension and creates the table on startup).
       - key: DATABASE_URL
         sync: false
-      # Chroma Cloud
-      - key: CHROMA_API_KEY
-        sync: false
-      - key: CHROMA_TENANT
-        sync: false
-      - key: CHROMA_DATABASE
-        sync: false
-      # PDF storage on any S3-compatible provider (Backblaze B2 here).
-      # The R2_ names are historical; the same variables work for B2.
-      # Endpoint e.g. https://s3.us-west-004.backblazeb2.com
+      # PDF storage on Neon Object Storage. The R2_ names are historical; the
+      # same variables work for any S3-compatible provider.
+      # Endpoint: the "s3_endpoint" from the Neon storage API, e.g.
+      #   https://br-xxxx.storage.c-2.us-east-2.aws.neon.tech
       - key: R2_ENDPOINT_URL
         sync: false
-      # Region taken from the endpoint, e.g. us-west-004
+      # Region from the same API response, e.g. us-east-2
       - key: R2_REGION
         sync: false
       - key: R2_ACCESS_KEY_ID
@@ -71,8 +67,15 @@ services:
       # (e.g. https://ledgerlens-web.onrender.com). Used for the CORS allow-list.
       - key: FRONTEND_ORIGIN
         sync: false
-      # Optional Langfuse tracing: add LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY
-      # (and LANGFUSE_HOST if self-hosted) in the dashboard when you want traces.
+      # Langfuse tracing. The app turns tracing on only when BOTH keys are set.
+      # Create a project at cloud.langfuse.com and copy its API keys.
+      - key: LANGFUSE_PUBLIC_KEY
+        sync: false
+      - key: LANGFUSE_SECRET_KEY
+        sync: false
+      # EU cloud is the default. For a US project use https://us.cloud.langfuse.com
+      - key: LANGFUSE_HOST
+        value: https://cloud.langfuse.com
 
   # --------------------------------------------------------------- frontend
   - type: web

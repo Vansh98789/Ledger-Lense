@@ -377,6 +377,8 @@ packaging==26.3
     #   transformers
 pandas==3.1.1
     # via camelot-py
+pgvector==0.5.1
+    # via backend
 pillow==13.0.0
     # via
     #   camelot-py

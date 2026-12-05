@@ -5,8 +5,8 @@
 ```mermaid
 flowchart LR
     subgraph Ingest[Ingestion, background task]
-        U[PDF upload] --> ST[(Storage<br/>disk or R2)]
-        U --> EX[Extract] --> CL[Clean] --> CH[Chunk] --> EM[Embed] --> VS[(Chroma)]
+        U[PDF upload] --> ST[(Storage<br/>disk or Neon Object Storage)]
+        U --> EX[Extract] --> CL[Clean] --> CH[Chunk] --> EM[Embed] --> VS[(Vectors<br/>pgvector on Neon)]
     end
     subgraph Ask[Question answering]
         Q[Question] --> RT{Router}
@@ -30,7 +30,7 @@ flowchart LR
 | Clean | Fewer items | Drops empties, per-page duplicates, text overlapping tables or charts by 70% or more |
 | Chunk | Chunks with bbox | One strategy per type, see [CHUNKING](ingestion/CHUNKING.md) |
 | Embed | 384-dim vectors | `BAAI/bge-small-en-v1.5` |
-| Store | Chroma upsert | Scoped by `user_id` and `doc_id` |
+| Store | Vector upsert | pgvector on Neon (local Chroma with SQLite), see [VECTOR_STORE](ingestion/VECTOR_STORE.md). Scoped by `user_id` and `doc_id` |
 
 Status: `QUEUED`, `EXTRACTING`, `COMPLETED` or `FAILED` (with `error_message`).
 

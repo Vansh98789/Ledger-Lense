@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
-from app.db.postgres import ChatMessage, ChatSession, get_db
+from app.db.postgres import DATABASE_URL, ChatMessage, ChatSession, get_db
 from app.retrieval import answer_question
 from app.retrieval.generator import summarize_messages
 from app.observability.tracer import LANGFUSE_ENABLED
@@ -182,10 +182,8 @@ def chat(
     )
     db.commit()
 
-    db_url = (
-        os.getenv("DATABASE_URL")
-        or f"sqlite:///{Path(__file__).resolve().parents[2] / 'ledgerlens.db'}"
-    )
+    # Already normalized to postgresql+psycopg:// (or the SQLite fallback)
+    db_url = DATABASE_URL
     background_tasks.add_task(_update_summary_if_needed, session.id, db_url)
 
     # Get the Langfuse trace_id if tracing is active
