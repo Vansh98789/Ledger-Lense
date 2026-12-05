@@ -8,7 +8,18 @@ from sqlalchemy import Column, DateTime, ForeignKey, String, Text, create_engine
 from sqlalchemy.orm import Session, declarative_base, sessionmaker
 
 DEFAULT_SQLITE_PATH = Path(__file__).resolve().parents[2] / "ledgerlens.db"
-DATABASE_URL = os.getenv("DATABASE_URL") or f"sqlite:///{DEFAULT_SQLITE_PATH}"
+def _normalize_database_url(url: str) -> str:
+    """Neon and Render hand out postgres:// or postgresql:// URLs. SQLAlchemy
+    would load psycopg2 for those, but this project installs psycopg v3."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix) :]
+    return url
+
+
+DATABASE_URL = _normalize_database_url(
+    os.getenv("DATABASE_URL") or f"sqlite:///{DEFAULT_SQLITE_PATH}"
+)
 
 if DATABASE_URL.startswith("sqlite"):
     engine = create_engine(

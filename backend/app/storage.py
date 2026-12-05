@@ -26,7 +26,9 @@ def _get_r2_client():
             endpoint_url=os.getenv("R2_ENDPOINT_URL"),
             aws_access_key_id=os.getenv("R2_ACCESS_KEY_ID"),
             aws_secret_access_key=os.getenv("R2_SECRET_ACCESS_KEY"),
-            region_name="auto",
+            # "auto" is Cloudflare R2's value. Backblaze B2 and other S3
+            # providers need their real region, e.g. "us-west-004".
+            region_name=os.getenv("R2_REGION") or "auto",
         )
     return _s3_client
 
