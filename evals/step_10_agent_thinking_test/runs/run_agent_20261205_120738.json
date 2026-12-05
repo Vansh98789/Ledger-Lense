@@ -1,0 +1,145 @@
+{
+  "summary": {
+    "timestamp": "2026-12-05T12:07:38.948317",
+    "tag": "agent",
+    "prompt_version": "v3",
+    "top_k": 5,
+    "analyze_vlm": false,
+    "total_time_seconds": 283.4,
+    "total_tests": 3,
+    "errors": 2,
+    "metrics": {
+      "retrieval_hit_pct": 33.33,
+      "retrieval_mrr": 0.333,
+      "correctness_pct": 0.0,
+      "faithfulness_pct": 33.33,
+      "calculator_usage_pct": 0.0
+    },
+    "counts": {
+      "retrieval_hits": "1/3",
+      "correctness_passes": "0/3",
+      "faithfulness_passes": "1/3",
+      "calculator_used": "0/3"
+    },
+    "by_category": {
+      "chart_retrieval_and_calculation": "0/2",
+      "ocr_extraction_and_calculation": "0/1"
+    }
+  },
+  "results": [
+    {
+      "id": "ACME_002",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Read the scanned invoice on page 4. Extract the vendor, invoice number, date, and each line item's description, quantity, unit price, and amount. Verify the total and calculate the percentage of the invoice spent on Laptop Pro purchases.",
+      "expected_page": [
+        4
+      ],
+      "ground_truth": "Vendor: Global Traders Pvt. Ltd. Invoice number: GT/2026/0847. Date: 15-10-2026. Laptop Pro: quantity 10, unit price INR 75,000, amount INR 750,000. Wireless Mouse: quantity 10, unit price INR 2,000, amount INR 20,000. Keyboard: quantity 10, unit price INR 2,500, amount INR 25,000. The sum is INR 795,000, matching the invoice total. Laptop Pros account for 750,000 / 795,000 × 100 = approximately 94.34% of the total.",
+      "retrieved_pages": [
+        4,
+        4,
+        4,
+        3,
+        1,
+        7,
+        5,
+        3,
+        7,
+        8,
+        2,
+        9,
+        7,
+        6,
+        8
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The scanned invoice on page 4 provides the following details: Vendor: Global Traders Pvt. Ltd.; Invoice number: GT/2026/0847; Date: 15‑10‑2026; Total: INR 7,95,000. The document does not contain the line‑item table, so the description, quantity, unit price, and amount for each line item are not available, and therefore the percentage of the invoice spent on Laptop Pro purchases cannot be calculated.",
+      "tool_steps": [
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 4
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. Ltd.; GT/2026/0"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "GT/2026/0847"
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=6.384]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Laptop Pro"
+          },
+          "output_preview": "[id=eval_acme_multimodal_3 | page=3 | type=table | score=-10.901]\n| Metric | Q22026 | Q32026 | Change |\n| --- | --- | --- | --- |\n| Revenue(USDM) | 1205\n. | 1423\n. | +18% |\n| ActiveUsers(M) | 32\n. | 38\n. | +19% |\n| NetProfit(USDM) | 221\n. | 260\n. | +18% |\n| CustomerSatisfaction | 88% | 92% | +4pp |\n"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "7,95,000"
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=0.754]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Laptop"
+          },
+          "output_preview": "[id=eval_acme_multimodal_11 | page=6 | type=chart | score=-10.266]\n[VLM analysis error: Error code: 400 - {'error': {'message': 'The model `llama-3.2-11b-vision-preview` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendatio"
+        }
+      ],
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer incorrectly claims the line-item table is missing, whereas the ground truth provides all line items and calculations."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 140.9
+    },
+    {
+      "id": "ACME_003",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Use Q3 revenue from page 3 and the product-share chart on page 5 to estimate the revenue attributable to Products A, B, and C. Calculate the dollar difference between the largest and smallest contributions and the percentage by which the largest exceeds the smallest.",
+      "expected_page": [
+        3,
+        5
+      ],
+      "ground_truth": "Q3 revenue is USD 142.3 million. Product A (40%) contributes an estimated USD 56.92 million; Product B (35%) contributes USD 49.805 million; Product C (25%) contributes USD 35.575 million. The A–C difference is USD 21.345 million. Product A's estimated contribution is 60% greater than Product C's.",
+      "retrieved_pages": [],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "",
+      "tool_steps": [],
+      "correctness": null,
+      "faithfulness": null,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197810, Requested 5478. Please try again in 23m40.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 132.92
+    },
+    {
+      "id": "ACME_004",
+      "category": "chart_retrieval_and_calculation",
+      "question": "From the region-wise growth chart on page 5, extract Q2 and Q3 growth for all four regions. Calculate the average regional growth for each quarter and identify the region with the largest Q2-to-Q3 percentage-point improvement.",
+      "expected_page": [
+        5
+      ],
+      "ground_truth": "North: 52% to 58% (+6 percentage points); South: 45% to 50% (+5 pp); East: 60% to 65% (+5 pp); West: 48% to 53% (+5 pp). Q2 average = 51.25%; Q3 average = 56.5%; average improvement = 5.25 percentage points. North had the largest improvement at 6 percentage points.",
+      "retrieved_pages": [],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "",
+      "tool_steps": [],
+      "correctness": null,
+      "faithfulness": null,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199239, Requested 2558. Please try again in 12m56.304s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 9.62
+    }
+  ]
+}

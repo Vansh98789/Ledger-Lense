@@ -4,22 +4,19 @@ Detects scanned / image-only PDF pages and runs OCR with intelligent fallback:
 1. If page has < 50 words -> treated as scanned/visual page.
 2. Runs Tesseract OCR with coordinates and confidence scoring.
 3. If OCR confidence drops below threshold (default: 65%), falls back to
-   a Vision Language Model (VLM via Groq) using vlm_ocr_v1.txt prompt for
+   a Vision Language Model (VLM via Gemini) using vlm_ocr_v1.txt prompt for
    high-accuracy transcription of degraded financial text and scanned tables.
 """
 
 import os
 import io
-import base64
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 import pymupdf
 import pytesseract
 from PIL import Image
-from langchain_core.messages import HumanMessage
-from langchain_groq import ChatGroq
 
-from config.setting import GROQ_API_KEY
+from app.extraction.vlm_client import call_vision
 
 # Ensure Tesseract executable path on Windows if not already in system PATH
 DEFAULT_TESSERACT_WINDOWS_PATH = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
@@ -82,14 +79,14 @@ def render_page_to_image(
     return Image.open(io.BytesIO(img_bytes))
 
 
-# if the confidence of extraction is less then 80 then send it to vlm
+# if the confidence of extraction is less than the threshold (default 65) send it to vlm
 def ocr_page_with_vlm_fallback(
     page: pymupdf.Page,
     page_number: int,
-    confidence_threshold: float = 80.0,
+    confidence_threshold: float = 65.0,
     dpi: int = 200,
     prompt_version: str = DEFAULT_PROMPT_VERSION,
-    model_name: str = "llama-3.2-11b-vision-preview",
+    model_name: str = "",
 ) -> List[Dict[str, Any]]:
 
     pil_img = render_page_to_image(page, dpi=dpi)
@@ -188,9 +185,33 @@ def ocr_page_with_vlm_fallback(
         return extracted_blocks
 
     # If NO (confidence < threshold or Tesseract failed): Trigger VLM Fallback
-    vlm_text = _call_vlm_for_page(
-        pil_img, prompt_version=prompt_version, model_name=model_name
-    )
+    try:
+        vlm_text = _call_vlm_for_page(
+            pil_img, prompt_version=prompt_version, model_name=model_name
+        )
+    except Exception:
+        # VLM unavailable (rate limit / missing key): keep whatever Tesseract read.
+        vlm_text = ""
+
+    if not vlm_text.strip():
+        return [
+            {
+                "page_number": page_number,
+                "block_index": idx,
+                "text": " ".join(info["words"]).strip(),
+                "bbox": [
+                    round(info["left"] * scale_factor, 2),
+                    round(info["top"] * scale_factor, 2),
+                    round(info["right"] * scale_factor, 2),
+                    round(info["bottom"] * scale_factor, 2),
+                ],
+                "confidence": round(sum(info["conf_scores"]) / len(info["conf_scores"]), 1),
+                "method": "tesseract",
+                "type": "scanned_text",
+            }
+            for idx, info in enumerate(grouped_blocks.values())
+            if info["words"]
+        ]
 
     return [
         {
@@ -206,47 +227,94 @@ def ocr_page_with_vlm_fallback(
     ]
 
 
+def ocr_image_bytes(
+    image_bytes: bytes,
+    confidence_threshold: float = 65.0,
+    use_vlm: bool = True,
+    min_words_for_vlm: int = 10,
+    prompt_version: str = DEFAULT_PROMPT_VERSION,
+    model_name: str = "",
+) -> Dict[str, Any]:
+    """
+    OCR for a cropped image region (e.g. an embedded invoice scan or form).
+
+    Runs Tesseract first. If average confidence is below the threshold and the
+    region actually contains text, optionally falls back to the VLM transcription.
+
+    Returns:
+        {"text", "method", "confidence", "tesseract_conf", "word_count"}
+    """
+    pil_img = Image.open(io.BytesIO(image_bytes)).convert("RGB")
+
+    text = ""
+    average_conf = 0.0
+    word_count = 0
+    try:
+        data = pytesseract.image_to_data(pil_img, output_type=pytesseract.Output.DICT)
+        confs: List[float] = []
+        for word, conf in zip(data["text"], data["conf"]):
+            conf_f = float(conf)
+            if word.strip() and conf_f >= 0:
+                confs.append(conf_f)
+                if conf_f >= 15.0:
+                    word_count += 1
+        if confs:
+            average_conf = sum(confs) / len(confs)
+        text = pytesseract.image_to_string(pil_img).strip()
+    except Exception:
+        text = ""
+
+    if average_conf >= confidence_threshold or not use_vlm or word_count < min_words_for_vlm:
+        return {
+            "text": text,
+            "method": "tesseract",
+            "confidence": round(average_conf, 1),
+            "tesseract_conf": round(average_conf, 1),
+            "word_count": word_count,
+        }
+
+    try:
+        vlm_text = _call_vlm_for_page(
+            pil_img, prompt_version=prompt_version, model_name=model_name
+        )
+        return {
+            "text": vlm_text,
+            "method": "vlm_fallback",
+            "confidence": 98.0,
+            "tesseract_conf": round(average_conf, 1),
+            "word_count": word_count,
+        }
+    except Exception:
+        # VLM unavailable (rate limit, missing key): keep the Tesseract text.
+        return {
+            "text": text,
+            "method": "tesseract",
+            "confidence": round(average_conf, 1),
+            "tesseract_conf": round(average_conf, 1),
+            "word_count": word_count,
+        }
+
+
 def _call_vlm_for_page(
     pil_img: Image.Image,
     prompt_version: str = DEFAULT_PROMPT_VERSION,
-    model_name: str = "llama-3.2-11b-vision-preview",
+    model_name: str = "",
 ) -> str:
     """
-    Sends the rendered page image to Groq's Vision Language Model.
+    Sends the rendered page image to Gemini (model_name is kept for
+    compatibility and ignored; set GEMINI_VLM_MODEL instead).
     """
-    if not GROQ_API_KEY:
-        raise ValueError("GROQ_API_KEY is not set for VLM OCR fallback.")
-
     prompt = load_ocr_vlm_prompt(version=prompt_version)
 
     buffered = io.BytesIO()
     pil_img.save(buffered, format="PNG")
-    base64_image = base64.b64encode(buffered.getvalue()).decode("utf-8")
-
-    llm = ChatGroq(
-        groq_api_key=GROQ_API_KEY,
-        model_name=model_name,
-        temperature=0.1,
-    )
-
-    message = HumanMessage(
-        content=[
-            {"type": "text", "text": prompt},
-            {
-                "type": "image_url",
-                "image_url": {"url": f"data:image/png;base64,{base64_image}"},
-            },
-        ]
-    )
-
-    response = llm.invoke([message])
-    return response.content if hasattr(response, "content") else str(response)
+    return call_vision(prompt, buffered.getvalue(), "image/png")
 
 
 def extract_scanned_pages(
     pdf_source: Any,
     min_word_threshold: int = 50,
-    confidence_threshold: float = 80.0,
+    confidence_threshold: float = 65.0,
     dpi: int = 200,
     prompt_version: str = DEFAULT_PROMPT_VERSION,
 ) -> Dict[str, Any]:

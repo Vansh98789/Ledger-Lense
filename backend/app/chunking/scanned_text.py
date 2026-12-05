@@ -3,10 +3,8 @@ import base64
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 import pymupdf
-from langchain_core.messages import HumanMessage
-from langchain_groq import ChatGroq
 
-from config.setting import GROQ_API_KEY
+from app.extraction.vlm_client import call_vision
 
 
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
@@ -40,11 +38,8 @@ def rescan_crop_with_vlm(
     bbox: List[float],
     dpi: int = 200,
     prompt_version: str = DEFAULT_PROMPT_VERSION,
-    model_name: str = "llama-3.2-11b-vision-preview",
+    model_name: str = "",
 ) -> str:
-
-    if not GROQ_API_KEY:
-        return "[Error: GROQ_API_KEY not configured for VLM rescan]"
 
     # Open PDF and locate page
     if isinstance(pdf_source, (bytes, bytearray)):
@@ -62,27 +57,11 @@ def rescan_crop_with_vlm(
     finally:
         doc.close()
 
-    base64_image = base64.b64encode(crop_bytes).decode("utf-8")
     prompt = load_ocr_crop_prompt(version=prompt_version)
-
-    llm = ChatGroq(
-        groq_api_key=GROQ_API_KEY,
-        model_name=model_name,
-        temperature=0.1,
-    )
-
-    message = HumanMessage(
-        content=[
-            {"type": "text", "text": prompt},
-            {
-                "type": "image_url",
-                "image_url": {"url": f"data:image/png;base64,{base64_image}"},
-            },
-        ]
-    )
-
-    response = llm.invoke([message])
-    return response.content if hasattr(response, "content") else str(response)
+    try:
+        return call_vision(prompt, crop_bytes, "image/png")
+    except Exception as exc:
+        return f"[Error: VLM rescan failed: {exc}]"
 
 
 def merge_scanned_block_group(

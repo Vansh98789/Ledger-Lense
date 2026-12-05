@@ -1,160 +1,118 @@
 {
   "summary": {
-    "timestamp": "2026-12-05T10:40:45.271727",
+    "timestamp": "2026-12-05T12:07:38.948317",
     "tag": "agent",
     "prompt_version": "v3",
     "top_k": 5,
     "analyze_vlm": false,
-    "total_time_seconds": 178.4,
+    "total_time_seconds": 283.4,
     "total_tests": 3,
-    "errors": 1,
+    "errors": 2,
     "metrics": {
-      "retrieval_hit_pct": 66.67,
-      "retrieval_mrr": 0.667,
-      "correctness_pct": 66.67,
-      "faithfulness_pct": 66.67,
-      "calculator_usage_pct": 66.67
+      "retrieval_hit_pct": 33.33,
+      "retrieval_mrr": 0.333,
+      "correctness_pct": 0.0,
+      "faithfulness_pct": 33.33,
+      "calculator_usage_pct": 0.0
     },
     "counts": {
-      "retrieval_hits": "2/3",
-      "correctness_passes": "2/3",
-      "faithfulness_passes": "2/3",
-      "calculator_used": "2/3"
+      "retrieval_hits": "1/3",
+      "correctness_passes": "0/3",
+      "faithfulness_passes": "1/3",
+      "calculator_used": "0/3"
     },
     "by_category": {
-      "multi_hop_calculation": "1/1",
-      "multi_page_synthesis_and_calculation": "1/1",
-      "trend_retrieval_and_calculation": "0/1"
+      "chart_retrieval_and_calculation": "0/2",
+      "ocr_extraction_and_calculation": "0/1"
     }
   },
   "results": [
     {
-      "id": "ACME_001",
-      "category": "multi_hop_calculation",
-      "question": "Using the Q2 and Q3 figures in the Key Metrics table, calculate the net profit margin for each quarter. State the change in margin in percentage points and determine whether it improved or declined.",
+      "id": "ACME_002",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Read the scanned invoice on page 4. Extract the vendor, invoice number, date, and each line item's description, quantity, unit price, and amount. Verify the total and calculate the percentage of the invoice spent on Laptop Pro purchases.",
       "expected_page": [
-        3
+        4
       ],
-      "ground_truth": "Q2 net profit margin = 22.1 / 120.5 × 100 = 18.34%. Q3 net profit margin = 26.0 / 142.3 × 100 = 18.27%. The margin declined by approximately 0.07 percentage points.",
+      "ground_truth": "Vendor: Global Traders Pvt. Ltd. Invoice number: GT/2026/0847. Date: 15-10-2026. Laptop Pro: quantity 10, unit price INR 75,000, amount INR 750,000. Wireless Mouse: quantity 10, unit price INR 2,000, amount INR 20,000. Keyboard: quantity 10, unit price INR 2,500, amount INR 25,000. The sum is INR 795,000, matching the invoice total. Laptop Pros account for 750,000 / 795,000 × 100 = approximately 94.34% of the total.",
       "retrieved_pages": [
+        4,
+        4,
+        4,
         3,
+        1,
+        7,
+        5,
         3,
+        7,
+        8,
         2,
         9,
-        10
+        7,
+        6,
+        8
       ],
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
-      "generated_answer": "Net profit margin in Q2 2026 was 18.34% (22.1 million USD profit ÷ 120.5 million USD revenue). Net profit margin in Q3 2026 was 18.27% (26.0 million USD profit ÷ 142.3 million USD revenue). The margin fell by 0.07 percentage points (‑0.069 pp), indicating a slight decline.",
+      "generated_answer": "The scanned invoice on page 4 provides the following details: Vendor: Global Traders Pvt. Ltd.; Invoice number: GT/2026/0847; Date: 15‑10‑2026; Total: INR 7,95,000. The document does not contain the line‑item table, so the description, quantity, unit price, and amount for each line item are not available, and therefore the percentage of the invoice spent on Laptop Pro purchases cannot be calculated.",
       "tool_steps": [
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 4
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. Ltd.; GT/2026/0"
+        },
         {
           "tool": "search_financial_docs",
           "args": {
-            "query": "Key Metrics table Q2 net profit revenue"
+            "query": "GT/2026/0847"
           },
-          "output_preview": "[id=eval_acme_multimodal_2 | page=3 | type=text | score=7.471]\n2. Performance Overview\n\n2.1 Key Metrics\n\nMetric\nQ2 2026\nQ3 2026\nChange\n\nRevenue (USD M)\n120.5\n142.3\n+18%\n\nActive Users (M)\n3.2\n3.8\n+19%\n\nNet Profit (USD M)\n22.1\n26.0\n+18%\n\nCustomer Satisfaction\n88%\n92%\n+4 pp\n\n2.2 Revenue Trend\n\nRevenue "
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=6.384]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
         },
         {
-          "tool": "calculate_math",
+          "tool": "search_financial_docs",
           "args": {
-            "expression": "(22.1/120.5)*100",
-            "label": "Q2 net profit margin %"
+            "query": "Laptop Pro"
           },
-          "output_preview": "Q2 net profit margin %: (22.1/120.5)*100 = 18.340248962655604"
+          "output_preview": "[id=eval_acme_multimodal_3 | page=3 | type=table | score=-10.901]\n| Metric | Q22026 | Q32026 | Change |\n| --- | --- | --- | --- |\n| Revenue(USDM) | 1205\n. | 1423\n. | +18% |\n| ActiveUsers(M) | 32\n. | 38\n. | +19% |\n| NetProfit(USDM) | 221\n. | 260\n. | +18% |\n| CustomerSatisfaction | 88% | 92% | +4pp |\n"
         },
         {
-          "tool": "calculate_math",
+          "tool": "search_financial_docs",
           "args": {
-            "expression": "(26.0/142.3)*100",
-            "label": "Q3 net profit margin %"
+            "query": "7,95,000"
           },
-          "output_preview": "Q3 net profit margin %: (26.0/142.3)*100 = 18.271257905832748"
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=0.754]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
         },
         {
-          "tool": "calculate_math",
+          "tool": "search_financial_docs",
           "args": {
-            "expression": "18.271257905832748 - 18.340248962655604",
-            "label": "Margin change pp"
+            "query": "Laptop"
           },
-          "output_preview": "Margin change pp: 18.271257905832748 - 18.340248962655604 = -0.06899105682285622"
+          "output_preview": "[id=eval_acme_multimodal_11 | page=6 | type=chart | score=-10.266]\n[VLM analysis error: Error code: 400 - {'error': {'message': 'The model `llama-3.2-11b-vision-preview` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendatio"
         }
       ],
       "correctness": {
-        "verdict": "PASS",
-        "score": 1.0,
-        "reason": "The generated answer correctly calculates the net profit margins and accurately identifies the 0.07 percentage point decline without violating any forbidden terms."
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer incorrectly claims the line-item table is missing, whereas the ground truth provides all line items and calculations."
       },
       "faithfulness": {
         "verdict": "PASS",
         "score": 1.0,
-        "reason": "The generated answer uses values explicitly present in the context (net profit and revenue for Q2 and Q3 2026) and performs basic arithmetic derived strictly from those numbers."
+        "reason": "Accurately refused without hallucinating external facts."
       },
-      "latency_seconds": 33.68
+      "latency_seconds": 140.9
     },
     {
-      "id": "ACME_005",
-      "category": "multi_page_synthesis_and_calculation",
-      "question": "The department table lists revenue for Engineering, Sales, Marketing, and Operations. Calculate the sum of these four department revenues, compare it with total Q3 company revenue, and quantify any difference. Do not assume the department figures exactly reconcile to company revenue.",
+      "id": "ACME_003",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Use Q3 revenue from page 3 and the product-share chart on page 5 to estimate the revenue attributable to Products A, B, and C. Calculate the dollar difference between the largest and smallest contributions and the percentage by which the largest exceeds the smallest.",
       "expected_page": [
         3,
-        7
+        5
       ],
-      "ground_truth": "The four department revenues sum to USD 50.0M + 38.5M + 28.7M + 23.1M = USD 140.3 million. Total Q3 company revenue is USD 142.3 million. The listed department total is USD 2.0 million lower than company revenue; the report does not explain this difference.",
-      "retrieved_pages": [
-        7,
-        7,
-        10,
-        2,
-        3
-      ],
-      "retrieval_hit": true,
-      "reciprocal_rank": 1.0,
-      "generated_answer": "The four department revenues sum to 140.3 million USD. The total Q3 company revenue is 142.3 million USD, leaving a shortfall of 2.0 million USD, which is about 1.41% lower than the reported company total.",
-      "tool_steps": [
-        {
-          "tool": "search_financial_docs",
-          "args": {
-            "query": "department table revenue Engineering Sales Marketing Operations Q3"
-          },
-          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text | score=5.194]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNo"
-        },
-        {
-          "tool": "calculate_math",
-          "args": {
-            "expression": "50.0+38.5+28.7+23.1",
-            "label": "Sum of department revenues"
-          },
-          "output_preview": "Sum of department revenues: 50.0+38.5+28.7+23.1 = 140.3"
-        },
-        {
-          "tool": "calculate_math",
-          "args": {
-            "expression": "(142.3-140.3)/142.3*100",
-            "label": "Difference percentage"
-          },
-          "output_preview": "Difference percentage: (142.3-140.3)/142.3*100 = 1.4054813773717498"
-        }
-      ],
-      "correctness": {
-        "verdict": "PASS",
-        "score": 1.0,
-        "reason": "The generated answer accurately calculates the sum, compares it to the total revenue, quantifies the exact difference, and does not invent a reason or claim they reconcile."
-      },
-      "faithfulness": {
-        "verdict": "PASS",
-        "score": 1.0,
-        "reason": "All department revenues and the total Q3 revenue are derived strictly from the provided context, and the arithmetic is accurate."
-      },
-      "latency_seconds": 88.02
-    },
-    {
-      "id": "ACME_009",
-      "category": "trend_retrieval_and_calculation",
-      "question": "Calculate the absolute and percentage increase in active users from Q2 to Q3. Compare your calculated percentage with the rounded change stated in the report.",
-      "expected_page": [
-        3
-      ],
-      "ground_truth": "Active users increased from 3.2 million to 3.8 million, an absolute increase of 0.6 million. The calculated percentage increase is 0.6 / 3.2 × 100 = 18.75%, which rounds to the report's stated 19%.",
+      "ground_truth": "Q3 revenue is USD 142.3 million. Product A (40%) contributes an estimated USD 56.92 million; Product B (35%) contributes USD 49.805 million; Product C (25%) contributes USD 35.575 million. The A–C difference is USD 21.345 million. Product A's estimated contribution is 60% greater than Product C's.",
       "retrieved_pages": [],
       "retrieval_hit": false,
       "reciprocal_rank": 0.0,
@@ -162,8 +120,26 @@
       "tool_steps": [],
       "correctness": null,
       "faithfulness": null,
-      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Used 5970, Requested 2120. Please try again in 674.999999ms. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
-      "latency_seconds": 56.7
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197810, Requested 5478. Please try again in 23m40.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 132.92
+    },
+    {
+      "id": "ACME_004",
+      "category": "chart_retrieval_and_calculation",
+      "question": "From the region-wise growth chart on page 5, extract Q2 and Q3 growth for all four regions. Calculate the average regional growth for each quarter and identify the region with the largest Q2-to-Q3 percentage-point improvement.",
+      "expected_page": [
+        5
+      ],
+      "ground_truth": "North: 52% to 58% (+6 percentage points); South: 45% to 50% (+5 pp); East: 60% to 65% (+5 pp); West: 48% to 53% (+5 pp). Q2 average = 51.25%; Q3 average = 56.5%; average improvement = 5.25 percentage points. North had the largest improvement at 6 percentage points.",
+      "retrieved_pages": [],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "",
+      "tool_steps": [],
+      "correctness": null,
+      "faithfulness": null,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199239, Requested 2558. Please try again in 12m56.304s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 9.62
     }
   ]
 }

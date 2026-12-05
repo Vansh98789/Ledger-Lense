@@ -7,6 +7,7 @@ from app.extraction.chart_extractor import (
     detect_page_chart_regions,
     crop_region_to_image_bytes,
     analyze_chart_with_vlm,
+    _is_overlapping_any,
 )
 from app.extraction.image_extract import (
     extract_page_images,
@@ -15,7 +16,132 @@ from app.extraction.image_extract import (
 from app.extraction.scan_ocr_extract import (
     is_scanned_page,
     ocr_page_with_vlm_fallback,
+    ocr_image_bytes,
 )
+
+DOCUMENT_REGION_MIN_WORDS = 20
+
+
+def _extract_visual_regions(
+    page: pymupdf.Page,
+    page_number: int,
+    analyze_vlm: bool,
+    ocr_confidence_threshold: float,
+    prompt_version: str,
+) -> List[Dict[str, Any]]:
+    """
+    Extracts charts and embedded images from a page (digital OR scanned).
+
+    Each region is cropped and run through Tesseract first (cheap, local):
+      - text-heavy regions (invoices, forms) -> "scanned_text" chunk
+        (Tesseract text, or VLM transcription when OCR confidence is low)
+      - chart / diagram regions -> VLM chart / image analysis (when analyze_vlm)
+        regardless of Tesseract confidence, because bar values are not text.
+    """
+    items: List[Dict[str, Any]] = []
+
+    regions: List[Dict[str, Any]] = []
+    chart_bboxes = detect_page_chart_regions(page)
+    for c_idx, bbox in enumerate(chart_bboxes):
+        regions.append({"kind": "chart", "bbox": bbox, "index": c_idx})
+
+    # Embedded images not already covered by a chart region (avoids duplicates)
+    for img in extract_page_images(page, page_number):
+        if _is_overlapping_any(img["bbox"], chart_bboxes):
+            continue
+        regions.append(
+            {
+                "kind": "image",
+                "bbox": img["bbox"],
+                "index": img["image_index"],
+                "width": img["width"],
+                "height": img["height"],
+                "format": img["image_format"],
+            }
+        )
+
+    for region in regions:
+        bbox = region["bbox"]
+        try:
+            crop_bytes = crop_region_to_image_bytes(page, bbox, dpi=200)
+        except Exception:
+            continue
+
+        # 1) Text-heavy region (scanned invoice / form): transcribe it.
+        try:
+            ocr = ocr_image_bytes(
+                crop_bytes,
+                confidence_threshold=ocr_confidence_threshold,
+                use_vlm=analyze_vlm,
+                prompt_version=prompt_version,
+            )
+        except Exception:
+            ocr = {"text": "", "word_count": 0}
+
+        if ocr["word_count"] >= DOCUMENT_REGION_MIN_WORDS and ocr["text"].strip():
+            items.append(
+                {
+                    "page_number": page_number,
+                    "type": "scanned_text",
+                    "content": ocr["text"],
+                    "bbox": bbox,
+                    "metadata": {
+                        "method": ocr.get("method", "tesseract"),
+                        "confidence": ocr.get("confidence", 0.0),
+                        "block_index": region["index"],
+                        "source": f"embedded_{region['kind']}",
+                    },
+                }
+            )
+            continue
+
+        # 2) Chart / diagram: always use the VLM when enabled.
+        analysis = ""
+        if analyze_vlm:
+            try:
+                if region["kind"] == "chart":
+                    analysis = analyze_chart_with_vlm(
+                        crop_bytes, prompt_version=prompt_version
+                    )
+                else:
+                    analysis = analyze_image_with_vlm(
+                        crop_bytes,
+                        image_format="png",
+                        prompt_version=prompt_version,
+                    )
+            except Exception as e:
+                analysis = f"[VLM analysis error: {str(e)}]"
+
+        if region["kind"] == "chart":
+            items.append(
+                {
+                    "page_number": page_number,
+                    "type": "chart",
+                    "content": analysis if analysis else "[Financial Chart Region]",
+                    "bbox": bbox,
+                    "metadata": {
+                        "chart_index": region["index"],
+                        "has_vlm_analysis": bool(analysis),
+                    },
+                }
+            )
+        else:
+            items.append(
+                {
+                    "page_number": page_number,
+                    "type": "image",
+                    "content": analysis if analysis else "[Visual Diagram/Image]",
+                    "bbox": bbox,
+                    "metadata": {
+                        "image_index": region["index"],
+                        "width": region["width"],
+                        "height": region["height"],
+                        "format": region["format"],
+                    },
+                }
+            )
+
+    return items
 
 
 def extract_data(
@@ -53,6 +179,8 @@ def extract_data(
 
             # -------------------------------------------------------------
             # Case 1: Scanned Page (word count < min_word_threshold)
+            # Whole-page OCR, then ALSO extract charts/images on the page
+            # (previously skipped, which lost chart values).
             # -------------------------------------------------------------
             if is_scanned_page(page, min_word_threshold=min_word_threshold):
                 ocr_blocks = ocr_page_with_vlm_fallback(
@@ -75,12 +203,21 @@ def extract_data(
                             },
                         }
                     )
+
+                all_extracted_items.extend(
+                    _extract_visual_regions(
+                        page,
+                        page_number,
+                        analyze_vlm=analyze_vlm,
+                        ocr_confidence_threshold=ocr_confidence_threshold,
+                        prompt_version=prompt_version,
+                    )
+                )
                 continue
 
             # -------------------------------------------------------------
             # Case 2: Digital Page (word count >= min_word_threshold)
             # -------------------------------------------------------------
-            page_ignore_rects: List[List[float]] = []
 
             # Step 2a: Extract Financial Tables
             page_tables = extract_page_tables(page, page_number)
@@ -99,71 +236,19 @@ def extract_data(
                     }
                 )
 
-            # Step 2b: Detect & Extract Charts
-            chart_bboxes = detect_page_chart_regions(page)
-            for c_idx, c_bbox in enumerate(chart_bboxes):
-                page_ignore_rects.append(c_bbox)
-                chart_img_bytes = crop_region_to_image_bytes(page, c_bbox)
-
-                chart_analysis = ""
-                if analyze_vlm:
-                    try:
-                        chart_analysis = analyze_chart_with_vlm(
-                            chart_img_bytes,
-                            prompt_version=prompt_version,
-                        )
-                    except Exception as e:
-                        chart_analysis = f"[VLM analysis error: {str(e)}]"
-
-                all_extracted_items.append(
-                    {
-                        "page_number": page_number,
-                        "type": "chart",
-                        "content": chart_analysis
-                        if chart_analysis
-                        else "[Financial Chart Region]",
-                        "bbox": c_bbox,
-                        "metadata": {
-                            "chart_index": c_idx,
-                            "has_vlm_analysis": bool(chart_analysis),
-                        },
-                    }
+            # Step 2b: Charts + embedded images (scanned invoices/forms are OCR'd,
+            # charts/diagrams go to the VLM)
+            all_extracted_items.extend(
+                _extract_visual_regions(
+                    page,
+                    page_number,
+                    analyze_vlm=analyze_vlm,
+                    ocr_confidence_threshold=ocr_confidence_threshold,
+                    prompt_version=prompt_version,
                 )
+            )
 
-            # Step 2c: Detect & Extract Embedded Images / Diagrams
-            page_images = extract_page_images(page, page_number)
-            for img in page_images:
-                page_ignore_rects.append(img["bbox"])
-
-                img_description = ""
-                if analyze_vlm:
-                    try:
-                        img_description = analyze_image_with_vlm(
-                            img["image_bytes"],
-                            image_format=img["image_format"],
-                            prompt_version=prompt_version,
-                        )
-                    except Exception as e:
-                        img_description = f"[VLM analysis error: {str(e)}]"
-
-                all_extracted_items.append(
-                    {
-                        "page_number": page_number,
-                        "type": "image",
-                        "content": img_description
-                        if img_description
-                        else "[Visual Diagram/Image]",
-                        "bbox": img["bbox"],
-                        "metadata": {
-                            "image_index": img["image_index"],
-                            "width": img["width"],
-                            "height": img["height"],
-                            "format": img["image_format"],
-                        },
-                    }
-                )
-
-            # Step 2d: Extract Narrative Text (preserve all readable text blocks)
+            # Step 2c: Extract Narrative Text (preserve all readable text blocks)
             page_text_blocks = extract_page_text_blocks(
                 page=page,
                 page_number=page_number,

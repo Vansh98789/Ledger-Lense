@@ -11,10 +11,8 @@ import base64
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 import pymupdf
-from langchain_core.messages import HumanMessage
-from langchain_groq import ChatGroq
 
-from config.setting import GROQ_API_KEY
+from app.extraction.vlm_client import call_vision
 
 
 # Load prompt template from prompts directory with explicit versioning
@@ -111,7 +109,7 @@ def crop_region_to_image_bytes(
 
 def analyze_chart_with_vlm(
     chart_image_bytes: bytes,
-    model_name: str = "llama-3.2-11b-vision-preview",
+    model_name: str = "",
     prompt_version: str = DEFAULT_PROMPT_VERSION,
 ) -> str:
     """
@@ -126,30 +124,8 @@ def analyze_chart_with_vlm(
     Returns:
         Structured Markdown table and factual trend summary.
     """
-    if not GROQ_API_KEY:
-        raise ValueError("GROQ_API_KEY is not set.")
-
     system_prompt = load_chart_prompt(version=prompt_version)
-    base64_image = base64.b64encode(chart_image_bytes).decode("utf-8")
-
-    llm = ChatGroq(
-        groq_api_key=GROQ_API_KEY,
-        model_name=model_name,
-        temperature=0.1,
-    )
-
-    message = HumanMessage(
-        content=[
-            {"type": "text", "text": system_prompt},
-            {
-                "type": "image_url",
-                "image_url": {"url": f"data:image/png;base64,{base64_image}"},
-            },
-        ]
-    )
-
-    response = llm.invoke([message])
-    return response.content if hasattr(response, "content") else str(response)
+    return call_vision(system_prompt, chart_image_bytes, "image/png")
 
 
 def extract_charts(
