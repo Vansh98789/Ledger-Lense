@@ -1,20 +1,24 @@
-# Render Blueprint for LedgerLens.
+# Render Blueprint for the LedgerLens backend (free plan, no card).
 # Render looks for this file at the repo root, named render.yaml.
 #
-# Render's disk is wiped on every deploy and restart, so this setup keeps all
-# state in external services:
-#   DATABASE_URL   -> Postgres (e.g. Neon)
+# The frontend is NOT here. Render gives a workspace only 750 free instance
+# hours a month, which covers one always-on service (about 744 h), not two.
+# Deploy the frontend on Vercel instead (see the deploy guide).
+#
+# A free service spins down after 15 minutes without traffic and its disk is
+# wiped on every restart, so all state lives in external services:
+#   DATABASE_URL   -> Postgres (Neon)
 #   CHROMA_*       -> Chroma Cloud (vector store)
-#   R2_*           -> Cloudflare R2 (uploaded PDFs)
+#   R2_*           -> S3-compatible storage for PDFs (Backblaze B2)
+# Keep the service awake by pinging /health every 5 minutes (UptimeRobot).
 # Variables marked `sync: false` are prompted for in the Render dashboard
 # when you create the Blueprint. They are never stored in git.
 
 services:
-  # ---------------------------------------------------------------- backend
   - type: web
     name: ledgerlens-api
     runtime: docker
-    plan: starter # 512 MB RAM. If the service is OOM-killed, move to `standard`.
+    plan: free # 512 MB RAM. If the service is OOM-killed, the fix is a paid plan.
     region: oregon
     dockerfilePath: ./backend/Dockerfile
     dockerContext: ./backend
@@ -59,28 +63,9 @@ services:
         sync: false
       - key: R2_BUCKET_NAME
         sync: false
-      # Public URL of the frontend service, no trailing slash
-      # (e.g. https://ledgerlens-web.onrender.com). Used for the CORS allow-list.
+      # Production URL of the Vercel frontend, no trailing slash
+      # (e.g. https://ledgerlens.vercel.app). Used for the CORS allow-list.
       - key: FRONTEND_ORIGIN
         sync: false
       # Optional Langfuse tracing: add LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY
       # (and LANGFUSE_HOST if self-hosted) in the dashboard when you want traces.
-
-  # --------------------------------------------------------------- frontend
-  - type: web
-    name: ledgerlens-web
-    runtime: node
-    plan: starter
-    region: oregon
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    startCommand: npm start
-    autoDeploy: true
-    envVars:
-      - key: NODE_VERSION
-        value: "22"
-      # Public URL of the backend service, no trailing slash
-      # (e.g. https://ledgerlens-api.onrender.com). Baked in at build time,
-      # so redeploy the frontend after changing it.
-      - key: NEXT_PUBLIC_API_URL
-        sync: false
