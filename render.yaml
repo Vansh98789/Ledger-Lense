@@ -1,0 +1,81 @@
+# Render Blueprint for LedgerLens.
+# Render looks for this file at the repo root, named render.yaml.
+#
+# Render's disk is wiped on every deploy and restart, so this setup keeps all
+# state in external services:
+#   DATABASE_URL   -> Postgres (e.g. Neon)
+#   CHROMA_*       -> Chroma Cloud (vector store)
+#   R2_*           -> Cloudflare R2 (uploaded PDFs)
+# Variables marked `sync: false` are prompted for in the Render dashboard
+# when you create the Blueprint. They are never stored in git.
+
+services:
+  # ---------------------------------------------------------------- backend
+  - type: web
+    name: ledgerlens-api
+    runtime: docker
+    plan: starter # 512 MB RAM. If the service is OOM-killed, move to `standard`.
+    region: oregon
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ENVIRONMENT
+        value: production # app refuses to start without a strong JWT_SECRET
+      - key: JWT_SECRET
+        generateValue: true # Render creates a random 256-bit secret once
+      - key: QA_PROMPT_VERSION
+        value: v3
+      - key: ANALYZE_VLM
+        value: "true"
+      # LLM providers
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      # Postgres. Must use the psycopg v3 scheme:
+      #   postgresql+psycopg://user:pass@host/db?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Chroma Cloud
+      - key: CHROMA_API_KEY
+        sync: false
+      - key: CHROMA_TENANT
+        sync: false
+      - key: CHROMA_DATABASE
+        sync: false
+      # Cloudflare R2 (PDF storage)
+      - key: R2_ENDPOINT_URL
+        sync: false
+      - key: R2_ACCESS_KEY_ID
+        sync: false
+      - key: R2_SECRET_ACCESS_KEY
+        sync: false
+      - key: R2_BUCKET_NAME
+        sync: false
+      # Public URL of the frontend service, no trailing slash
+      # (e.g. https://ledgerlens-web.onrender.com). Used for the CORS allow-list.
+      - key: FRONTEND_ORIGIN
+        sync: false
+      # Optional Langfuse tracing: add LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY
+      # (and LANGFUSE_HOST if self-hosted) in the dashboard when you want traces.
+
+  # --------------------------------------------------------------- frontend
+  - type: web
+    name: ledgerlens-web
+    runtime: node
+    plan: starter
+    region: oregon
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # Public URL of the backend service, no trailing slash
+      # (e.g. https://ledgerlens-api.onrender.com). Baked in at build time,
+      # so redeploy the frontend after changing it.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

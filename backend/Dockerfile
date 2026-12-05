@@ -33,16 +33,22 @@ COPY --from=builder /app/.venv /app/.venv
 # Copy application source
 COPY . .
 
-# Make sure venv is on PATH
+# Make sure venv is on PATH; keep the fastembed model cache inside the image
 ENV PATH="/app/.venv/bin:$PATH" \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    FASTEMBED_CACHE_PATH=/app/.fastembed \
+    PORT=8000
 
-# Expose the port Uvicorn will listen on
+# Download the embedding and reranker models at build time so a restart
+# does not re-download them (names must match app/embedding.py and app/retrieval/reranker.py)
+RUN python -c "from fastembed import TextEmbedding; from fastembed.rerank.cross_encoder import TextCrossEncoder; TextEmbedding(model_name='BAAI/bge-small-en-v1.5'); TextCrossEncoder(model_name='Xenova/ms-marco-MiniLM-L-6-v2')"
+
+# Default port; Render overrides PORT at runtime
 EXPOSE 8000
 
-# Health check for Docker / Render
-HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+# Health check for plain Docker (Render uses healthCheckPath in render.yaml)
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
+    CMD python -c "import os, urllib.request; urllib.request.urlopen('http://localhost:%s/health' % os.environ.get('PORT', '8000'))"
 
-# Start the server
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Start the server on $PORT (shell form so the variable is expanded)
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
