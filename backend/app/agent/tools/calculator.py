@@ -52,14 +52,16 @@ def _eval_node(node: ast.AST) -> float | int:
 
 
 @tool
-def calculate_math(expression: str) -> str:
-    """Safely evaluate a pure math expression (e.g., '((25182 - 23350) / 23350) * 100' or 'round(2717 / 25182 * 100, 2)')."""
+def calculate_math(expression: str, label: str = "") -> str:
+    """Safely evaluate a pure math expression (e.g., '((25182 - 23350) / 23350) * 100' or 'round(2717 / 25182 * 100, 2)').
+    Pass a short `label` describing what the result means (e.g., 'Q3 net profit margin %')."""
     if len(expression) > 300:
         return "Error: Expression too long."
     try:
         tree = ast.parse(expression.strip(), mode="eval")
         result = _eval_node(tree)
-        return f"{expression} = {result}"
+        prefix = f"{label.strip()}: " if label and label.strip() else ""
+        return f"{prefix}{expression} = {result}"
     except ZeroDivisionError:
         return "Error: Division by zero."
     except Exception as exc:

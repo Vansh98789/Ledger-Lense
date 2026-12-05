@@ -1,0 +1,212 @@
+{
+  "summary": {
+    "timestamp": "2026-12-05T10:21:09.038596",
+    "tag": "agent",
+    "prompt_version": "v2",
+    "top_k": 5,
+    "analyze_vlm": true,
+    "total_time_seconds": 155.5,
+    "total_tests": 3,
+    "errors": 0,
+    "metrics": {
+      "retrieval_hit_pct": 100.0,
+      "retrieval_mrr": 0.833,
+      "correctness_pct": 0.0,
+      "faithfulness_pct": 100.0,
+      "calculator_usage_pct": 33.33
+    },
+    "counts": {
+      "retrieval_hits": "3/3",
+      "correctness_passes": "0/3",
+      "faithfulness_passes": "3/3",
+      "calculator_used": "1/3"
+    },
+    "by_category": {
+      "chart_retrieval_and_calculation": "0/1",
+      "multi_hop_calculation": "0/1",
+      "ocr_extraction_and_calculation": "0/1"
+    }
+  },
+  "results": [
+    {
+      "id": "ACME_001",
+      "category": "multi_hop_calculation",
+      "question": "Using the Q2 and Q3 figures in the Key Metrics table, calculate the net profit margin for each quarter. State the change in margin in percentage points and determine whether it improved or declined.",
+      "expected_page": [
+        3
+      ],
+      "ground_truth": "Q2 net profit margin = 22.1 / 120.5 × 100 = 18.34%. Q3 net profit margin = 26.0 / 142.3 × 100 = 18.27%. The margin declined by approximately 0.07 percentage points.",
+      "retrieved_pages": [
+        3,
+        2,
+        3,
+        9,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Not found in the document.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Key Metrics table Q2 net profit margin Q3 net profit margin"
+          },
+          "output_preview": "[id=eval_acme_multimodal_2 | page=3 | type=text | score=5.754]\n2. Performance Overview\n\n2.1 Key Metrics\n\nMetric\nQ2 2026\nQ3 2026\nChange\n\nRevenue (USD M)\n120.5\n142.3\n+18%\n\nActive Users (M)\n3.2\n3.8\n+19%\n\nNet Profit (USD M)\n22.1\n26.0\n+18%\n\nCustomer Satisfaction\n88%\n92%\n+4 pp\n\n2.2 Revenue Trend\n\nRevenue "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(22.1/120.5)*100"
+          },
+          "output_preview": "(22.1/120.5)*100 = 18.340248962655604"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(26.0/142.3)*100"
+          },
+          "output_preview": "(26.0/142.3)*100 = 18.271257905832748"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "18.340248962655604 - 18.271257905832748"
+          },
+          "output_preview": ""
+        }
+      ],
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer incorrectly states the information was not found in the document, whereas the ground truth contains the calculated figures."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 10.88
+    },
+    {
+      "id": "ACME_002",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Read the scanned invoice on page 4. Extract the vendor, invoice number, date, and each line item's description, quantity, unit price, and amount. Verify the total and calculate the percentage of the invoice spent on Laptop Pro purchases.",
+      "expected_page": [
+        4
+      ],
+      "ground_truth": "Vendor: Global Traders Pvt. Ltd. Invoice number: GT/2026/0847. Date: 15-10-2026. Laptop Pro: quantity 10, unit price INR 75,000, amount INR 750,000. Wireless Mouse: quantity 10, unit price INR 2,000, amount INR 20,000. Keyboard: quantity 10, unit price INR 2,500, amount INR 25,000. The sum is INR 795,000, matching the invoice total. Laptop Pros account for 750,000 / 795,000 × 100 = approximately 94.34% of the total.",
+      "retrieved_pages": [
+        4,
+        4,
+        4,
+        10,
+        2,
+        3,
+        1,
+        3,
+        9
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Vendor: Global Traders Pvt. Ltd.; Invoice number: GT/2026/0847; Date: 15-10-2026; Total: INR 7,95,000. The document does not provide any line‑item details (description, quantity, unit price, amount), so the percentage of the invoice spent on Laptop Pro purchases cannot be calculated.",
+      "tool_steps": [
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 4
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. Ltd.; GT/2026/0"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Global Traders Pvt. Ltd. GT/2026/0847 invoice"
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=8.222]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Laptop Pro invoice Global Traders"
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=1.682]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
+        }
+      ],
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer incorrectly claims the document does not provide line-item details, failing to extract the required items and calculate the percentage."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the invoice facts provided in Chunk 0 and correctly notes that line-item details are missing."
+      },
+      "latency_seconds": 41.59
+    },
+    {
+      "id": "ACME_003",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Use Q3 revenue from page 3 and the product-share chart on page 5 to estimate the revenue attributable to Products A, B, and C. Calculate the dollar difference between the largest and smallest contributions and the percentage by which the largest exceeds the smallest.",
+      "expected_page": [
+        3,
+        5
+      ],
+      "ground_truth": "Q3 revenue is USD 142.3 million. Product A (40%) contributes an estimated USD 56.92 million; Product B (35%) contributes USD 49.805 million; Product C (25%) contributes USD 35.575 million. The A–C difference is USD 21.345 million. Product A's estimated contribution is 60% greater than Product C's.",
+      "retrieved_pages": [
+        10,
+        3,
+        2,
+        9,
+        7,
+        5,
+        6
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "generated_answer": "Not found in the document.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 revenue page 3"
+          },
+          "output_preview": "[id=eval_acme_multimodal_21 | page=10 | type=text | score=4.392]\n9. Conclusion & Appendix\n\nQ3 2026 was a strong quarter for Acme Corp, marked by revenue growth, improved customer satisfaction, and reduced\noperating costs. Sustaining the momentum will require continued attention to product quality, c"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "product share chart page 5"
+          },
+          "output_preview": "[id=eval_acme_multimodal_21 | page=10 | type=text | score=3.420]\n9. Conclusion & Appendix\n\nQ3 2026 was a strong quarter for Acme Corp, marked by revenue growth, improved customer satisfaction, and reduced\noperating costs. Sustaining the momentum will require continued attention to product quality, c"
+        },
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 5
+          },
+          "output_preview": "[id=eval_acme_multimodal_9 | page=5 | type=scanned_text]\n4. Charts & Visual Data 4.1 Product Share\n\nProduct Share — Q3 2026\n\nProduct A\n\nProduct B Product C\n\n4.2 Region-wise Growth\n\nRegion-wise Growth\n\nMmm Q2 2026 Mmm Q3 2026\n\nNorth South East West\n\nInterpretation prompt: Product A has the largest sh"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Product A share"
+          },
+          "output_preview": ""
+        }
+      ],
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer incorrectly states the information was not found, whereas the ground truth provides a definitive calculation."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "Accurately refused without hallucinating external facts."
+      },
+      "latency_seconds": 32.99
+    }
+  ]
+}

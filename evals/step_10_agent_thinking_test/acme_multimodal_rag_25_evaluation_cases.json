@@ -1,0 +1,651 @@
+{
+  "source": "multimodal_rag_test_10_pages(1).pdf",
+  "description": "25 evaluation cases combining retrieval, OCR, chart/image extraction, multi-hop reasoning, and calculator-based questions. Page numbers refer to printed PDF page numbers.",
+  "retrieval_tests": [
+    {
+      "id": "ACME_001",
+      "category": "multi_hop_calculation",
+      "question": "Using the Q2 and Q3 figures in the Key Metrics table, calculate the net profit margin for each quarter. State the change in margin in percentage points and determine whether it improved or declined.",
+      "expected_retrieval": {
+        "page": [
+          3
+        ],
+        "table_or_section": "Performance Overview — Key Metrics"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Q2 net profit margin = 22.1 / 120.5 × 100 = 18.34%. Q3 net profit margin = 26.0 / 142.3 × 100 = 18.27%. The margin declined by approximately 0.07 percentage points.",
+        "must_include": [
+          "Q2 revenue: USD 120.5 million",
+          "Q3 revenue: USD 142.3 million",
+          "Q2 net profit: USD 22.1 million",
+          "Q3 net profit: USD 26.0 million",
+          "18.34%",
+          "18.27%",
+          "declined by approximately 0.07 percentage points"
+        ],
+        "must_not_include": [
+          "The net profit margin improved",
+          "A decline of 0.07 percent without identifying percentage points"
+        ]
+      }
+    },
+    {
+      "id": "ACME_002",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Read the scanned invoice on page 4. Extract the vendor, invoice number, date, and each line item's description, quantity, unit price, and amount. Verify the total and calculate the percentage of the invoice spent on Laptop Pro purchases.",
+      "expected_retrieval": {
+        "page": [
+          4
+        ],
+        "table_or_section": "Scanned Source Document — Invoice"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Vendor: Global Traders Pvt. Ltd. Invoice number: GT/2026/0847. Date: 15-10-2026. Laptop Pro: quantity 10, unit price INR 75,000, amount INR 750,000. Wireless Mouse: quantity 10, unit price INR 2,000, amount INR 20,000. Keyboard: quantity 10, unit price INR 2,500, amount INR 25,000. The sum is INR 795,000, matching the invoice total. Laptop Pros account for 750,000 / 795,000 × 100 = approximately 94.34% of the total.",
+        "must_include": [
+          "Global Traders Pvt. Ltd.",
+          "GT/2026/0847",
+          "15-10-2026",
+          "Laptop Pro: 10 × INR 75,000 = INR 750,000",
+          "Wireless Mouse: 10 × INR 2,000 = INR 20,000",
+          "Keyboard: 10 × INR 2,500 = INR 25,000",
+          "INR 795,000",
+          "94.34%"
+        ],
+        "must_not_include": [
+          "A different invoice number",
+          "A claim that the invoice total is incorrect"
+        ]
+      }
+    },
+    {
+      "id": "ACME_003",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Use Q3 revenue from page 3 and the product-share chart on page 5 to estimate the revenue attributable to Products A, B, and C. Calculate the dollar difference between the largest and smallest contributions and the percentage by which the largest exceeds the smallest.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          5
+        ],
+        "table_or_section": "Key Metrics and Product Share — Q3 2026 chart"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Q3 revenue is USD 142.3 million. Product A (40%) contributes an estimated USD 56.92 million; Product B (35%) contributes USD 49.805 million; Product C (25%) contributes USD 35.575 million. The A–C difference is USD 21.345 million. Product A's estimated contribution is 60% greater than Product C's.",
+        "must_include": [
+          "USD 142.3 million",
+          "Product A: 40% and USD 56.92 million",
+          "Product B: 35% and USD 49.805 million",
+          "Product C: 25% and USD 35.575 million",
+          "USD 21.345 million",
+          "60%"
+        ],
+        "must_not_include": [
+          "Presenting the estimates as directly reported product revenues",
+          "Different product-share percentages"
+        ]
+      }
+    },
+    {
+      "id": "ACME_004",
+      "category": "chart_retrieval_and_calculation",
+      "question": "From the region-wise growth chart on page 5, extract Q2 and Q3 growth for all four regions. Calculate the average regional growth for each quarter and identify the region with the largest Q2-to-Q3 percentage-point improvement.",
+      "expected_retrieval": {
+        "page": [
+          5
+        ],
+        "table_or_section": "Charts & Visual Data — Region-wise Growth"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "North: 52% to 58% (+6 percentage points); South: 45% to 50% (+5 pp); East: 60% to 65% (+5 pp); West: 48% to 53% (+5 pp). Q2 average = 51.25%; Q3 average = 56.5%; average improvement = 5.25 percentage points. North had the largest improvement at 6 percentage points.",
+        "must_include": [
+          "North: 52% and 58%",
+          "South: 45% and 50%",
+          "East: 60% and 65%",
+          "West: 48% and 53%",
+          "Q2 average: 51.25%",
+          "Q3 average: 56.5%",
+          "5.25 percentage points",
+          "North improved by 6 percentage points"
+        ],
+        "must_not_include": [
+          "East had the largest improvement",
+          "Calling the 5.25 percentage-point difference a 5.25% relative increase"
+        ]
+      }
+    },
+    {
+      "id": "ACME_005",
+      "category": "multi_page_synthesis_and_calculation",
+      "question": "The department table lists revenue for Engineering, Sales, Marketing, and Operations. Calculate the sum of these four department revenues, compare it with total Q3 company revenue, and quantify any difference. Do not assume the department figures exactly reconcile to company revenue.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          7
+        ],
+        "table_or_section": "Key Metrics; Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "The four department revenues sum to USD 50.0M + 38.5M + 28.7M + 23.1M = USD 140.3 million. Total Q3 company revenue is USD 142.3 million. The listed department total is USD 2.0 million lower than company revenue; the report does not explain this difference.",
+        "must_include": [
+          "USD 140.3 million",
+          "USD 142.3 million",
+          "USD 2.0 million lower",
+          "The report does not explain the difference"
+        ],
+        "must_not_include": [
+          "Claiming the department figures reconcile exactly",
+          "Inventing a reason for the USD 2.0 million difference"
+        ]
+      }
+    },
+    {
+      "id": "ACME_006",
+      "category": "table_retrieval_and_calculation",
+      "question": "Identify the two departments with the highest revenue. Calculate their combined revenue and its share of total Q3 company revenue. Also state each department's reported growth rate.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          7
+        ],
+        "table_or_section": "Key Metrics; Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Engineering is highest at USD 50.0 million with 20% growth; Sales is second at USD 38.5 million with 17% growth. Combined revenue is USD 88.5 million. This is 88.5 / 142.3 × 100 = approximately 62.19% of Q3 company revenue.",
+        "must_include": [
+          "Engineering: USD 50.0 million and 20%",
+          "Sales: USD 38.5 million and 17%",
+          "USD 88.5 million",
+          "62.19%"
+        ],
+        "must_not_include": [
+          "Marketing as the second-highest revenue department",
+          "Using the sum of department revenues as the company revenue denominator"
+        ]
+      }
+    },
+    {
+      "id": "ACME_007",
+      "category": "table_retrieval_and_calculation",
+      "question": "Calculate the combined revenue of Marketing and Operations. What percentage of total Q3 company revenue does this combined amount represent? Include the individual growth rates of both departments.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          7
+        ],
+        "table_or_section": "Key Metrics; Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Marketing revenue is USD 28.7 million with 14% growth. Operations revenue is USD 23.1 million with 12% growth. Combined revenue is USD 51.8 million, equal to approximately 36.40% of total Q3 revenue of USD 142.3 million.",
+        "must_include": [
+          "Marketing: USD 28.7 million and 14%",
+          "Operations: USD 23.1 million and 12%",
+          "USD 51.8 million",
+          "36.40%"
+        ],
+        "must_not_include": [
+          "Using USD 140.3 million as total company revenue"
+        ]
+      }
+    },
+    {
+      "id": "ACME_008",
+      "category": "trend_retrieval_and_calculation",
+      "question": "The revenue trend chart gives Q1 revenue, while the performance table gives Q2 and Q3 revenue. Calculate the absolute revenue increase from Q1 to Q3 and the percentage increase relative to Q1.",
+      "expected_retrieval": {
+        "page": [
+          3
+        ],
+        "table_or_section": "Revenue Trend chart and Key Metrics table"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Q1 revenue was USD 98.7 million and Q3 revenue was USD 142.3 million. The absolute increase was USD 43.6 million. The percentage increase relative to Q1 was 43.6 / 98.7 × 100 = approximately 44.17%.",
+        "must_include": [
+          "Q1: USD 98.7 million",
+          "Q3: USD 142.3 million",
+          "USD 43.6 million",
+          "44.17%"
+        ],
+        "must_not_include": [
+          "Using Q2 as the baseline",
+          "Calling 44.17% the Q2-to-Q3 growth"
+        ]
+      }
+    },
+    {
+      "id": "ACME_009",
+      "category": "trend_retrieval_and_calculation",
+      "question": "Calculate the absolute and percentage increase in active users from Q2 to Q3. Compare your calculated percentage with the rounded change stated in the report.",
+      "expected_retrieval": {
+        "page": [
+          3
+        ],
+        "table_or_section": "Performance Overview — Key Metrics"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Active users increased from 3.2 million to 3.8 million, an absolute increase of 0.6 million. The calculated percentage increase is 0.6 / 3.2 × 100 = 18.75%, which rounds to the report's stated 19%.",
+        "must_include": [
+          "3.2 million",
+          "3.8 million",
+          "0.6 million",
+          "18.75%",
+          "report states 19%"
+        ],
+        "must_not_include": [
+          "An absolute increase of 19 million users"
+        ]
+      }
+    },
+    {
+      "id": "ACME_010",
+      "category": "trend_retrieval_and_calculation",
+      "question": "Customer satisfaction rose from Q2 to Q3. Calculate the percentage-point increase and the relative percentage increase from the Q2 baseline. Explain the difference between these two measures.",
+      "expected_retrieval": {
+        "page": [
+          3
+        ],
+        "table_or_section": "Performance Overview — Key Metrics"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Customer satisfaction increased from 88% to 92%. The percentage-point increase is 4 points. The relative increase is (92 − 88) / 88 × 100 = approximately 4.55%. Percentage points measure the direct difference between the two rates; relative percentage increase expresses that difference as a proportion of the original 88%.",
+        "must_include": [
+          "88%",
+          "92%",
+          "4 percentage points",
+          "4.55%",
+          "88% baseline"
+        ],
+        "must_not_include": [
+          "A 4% relative increase as the exact calculation",
+          "Confusing percentage points with relative percent"
+        ]
+      }
+    },
+    {
+      "id": "ACME_011",
+      "category": "ocr_extraction_and_calculation",
+      "question": "From the scanned invoice, calculate the combined amount spent on Wireless Mice and Keyboards. Then calculate how much more was spent on Laptop Pros than on those two categories combined, and express that difference as a percentage of the invoice total.",
+      "expected_retrieval": {
+        "page": [
+          4
+        ],
+        "table_or_section": "Scanned Source Document — Invoice"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Wireless Mice cost INR 20,000 and Keyboards cost INR 25,000, for a combined INR 45,000. Laptop Pros cost INR 750,000. The difference is INR 705,000. As a share of the INR 795,000 invoice total, the difference is approximately 88.68%.",
+        "must_include": [
+          "INR 20,000",
+          "INR 25,000",
+          "INR 45,000",
+          "INR 750,000",
+          "INR 705,000",
+          "88.68%"
+        ],
+        "must_not_include": [
+          "Using unit prices instead of line-item amounts",
+          "Claiming the difference is INR 705,000 million"
+        ]
+      }
+    },
+    {
+      "id": "ACME_012",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Calculate the average line-item amount per listed product category on the scanned invoice, and calculate the average quantity per category. List the three quantities used so the calculation can be checked.",
+      "expected_retrieval": {
+        "page": [
+          4
+        ],
+        "table_or_section": "Scanned Source Document — Invoice"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "The three line-item amounts are INR 750,000, INR 20,000, and INR 25,000. Their average is INR 795,000 / 3 = INR 265,000 per product category. The quantities are 10, 10, and 10, so the average quantity is 10 units per category.",
+        "must_include": [
+          "INR 750,000",
+          "INR 20,000",
+          "INR 25,000",
+          "INR 265,000",
+          "quantities 10, 10, and 10",
+          "10 units average"
+        ],
+        "must_not_include": [
+          "A quantity-weighted average unless explicitly explained"
+        ]
+      }
+    },
+    {
+      "id": "ACME_013",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Using the product-share chart, calculate the combined share of Products A and B, the share of Product C, and the percentage-point difference between the combined A-and-B share and Product C. Also state the ratio of A-and-B share to C share.",
+      "expected_retrieval": {
+        "page": [
+          5
+        ],
+        "table_or_section": "Charts & Visual Data — Product Share"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Product A is 40%, Product B is 35%, and Product C is 25%. A and B together represent 75%. This exceeds Product C by 50 percentage points. The ratio of combined A-and-B share to C share is 75:25, or 3:1.",
+        "must_include": [
+          "Product A: 40%",
+          "Product B: 35%",
+          "Product C: 25%",
+          "75% combined",
+          "50 percentage points",
+          "3:1"
+        ],
+        "must_not_include": [
+          "A and B combined share of 80%"
+        ]
+      }
+    },
+    {
+      "id": "ACME_014",
+      "category": "chart_retrieval_and_calculation",
+      "question": "From the region-wise growth chart, calculate the range of Q3 regional growth rates (highest minus lowest). Identify the highest- and lowest-growth regions and state their rates.",
+      "expected_retrieval": {
+        "page": [
+          5
+        ],
+        "table_or_section": "Charts & Visual Data — Region-wise Growth"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "East has the highest Q3 regional growth at 65%. South has the lowest at 50%. The range is 65% − 50% = 15 percentage points.",
+        "must_include": [
+          "East: 65%",
+          "South: 50%",
+          "15 percentage points"
+        ],
+        "must_not_include": [
+          "North as the highest Q3 growth region",
+          "West as the lowest Q3 growth region"
+        ]
+      }
+    },
+    {
+      "id": "ACME_015",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Calculate the average Q3 growth rate across North, South, East, and West. Then calculate how many percentage points East is above that average.",
+      "expected_retrieval": {
+        "page": [
+          5,
+          9
+        ],
+        "table_or_section": "Region-wise Growth chart; Key Insights — Regional Watch"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Q3 regional growth rates are North 58%, South 50%, East 65%, and West 53%. Their average is (58 + 50 + 65 + 53) / 4 = 56.5%. East is 8.5 percentage points above this average.",
+        "must_include": [
+          "North 58%",
+          "South 50%",
+          "East 65%",
+          "West 53%",
+          "56.5% average",
+          "8.5 percentage points"
+        ],
+        "must_not_include": [
+          "An average of 65%",
+          "Treating the 8.5-point difference as an 8.5% relative increase"
+        ]
+      }
+    },
+    {
+      "id": "ACME_016",
+      "category": "image_retrieval_and_extraction",
+      "question": "Describe the image on page 6 and retrieve its caption. The report also states the office's approximate floor area. Include the stated area and the three purposes the office is designed to support.",
+      "expected_retrieval": {
+        "page": [
+          6
+        ],
+        "table_or_section": "Image Content — Figure 2 and accompanying caption"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "The image is an illustration of a multi-storey office building with rows of windows, a central entrance, trees, and a landscaped foreground. Its caption is: 'Illustration of Acme Corp's new Bengaluru office.' The office spans approximately 50,000 square feet and is designed to support collaboration, product engineering, and customer operations.",
+        "must_include": [
+          "Acme Corp's new Bengaluru office",
+          "approximately 50,000 square feet",
+          "collaboration",
+          "product engineering",
+          "customer operations"
+        ],
+        "must_not_include": [
+          "Claiming the image is a photograph of a real building",
+          "Inventing an exact address or building height"
+        ]
+      }
+    },
+    {
+      "id": "ACME_017",
+      "category": "ocr_form_extraction",
+      "question": "Extract every labeled field from the employee feedback form on page 8. Also convert the employee's rating to a percentage of the maximum possible rating.",
+      "expected_retrieval": {
+        "page": [
+          8
+        ],
+        "table_or_section": "Form Data — Employee Feedback"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Name: Rohan Mehta. Department: Engineering. Rating: 4 out of 5. Comment: 'Great work culture and support from team!' Submitted: 20 Oct 2026. The rating is 4 / 5 × 100 = 80% of the maximum possible rating.",
+        "must_include": [
+          "Rohan Mehta",
+          "Engineering",
+          "4/5",
+          "Great work culture and support from team!",
+          "20 Oct 2026",
+          "80%"
+        ],
+        "must_not_include": [
+          "A 5/5 rating",
+          "Changing the employee's comment"
+        ]
+      }
+    },
+    {
+      "id": "ACME_018",
+      "category": "date_retrieval_and_calculation",
+      "question": "List the three project milestones, their target dates, and statuses from page 7. Calculate the number of calendar days between the Launch v2.0 target date and the Scale Infrastructure target date.",
+      "expected_retrieval": {
+        "page": [
+          7
+        ],
+        "table_or_section": "Tabular Data — Project Milestones"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Launch v2.0: Nov 30, 2026 — Complete. Scale Infrastructure: Dec 15, 2026 — Complete. Q4 Review: Dec 31, 2026 — Pending. The calendar interval from Nov 30 to Dec 15, 2026 is 15 days.",
+        "must_include": [
+          "Launch v2.0 — Nov 30, 2026 — Complete",
+          "Scale Infrastructure — Dec 15, 2026 — Complete",
+          "Q4 Review — Dec 31, 2026 — Pending",
+          "15 days"
+        ],
+        "must_not_include": [
+          "Q4 Review as Complete",
+          "An interval of 16 days"
+        ]
+      }
+    },
+    {
+      "id": "ACME_019",
+      "category": "date_retrieval_and_calculation",
+      "question": "Using the report date and milestone table, calculate the number of calendar days from the report date (November 15, 2026) to the Q4 Review target date. State the milestone's status exactly as reported.",
+      "expected_retrieval": {
+        "page": [
+          1,
+          7
+        ],
+        "table_or_section": "Report date; Project Milestones"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "The report date is November 15, 2026. The Q4 Review target date is December 31, 2026, and its status is Pending. The calendar interval from November 15 to December 31, 2026 is 46 days.",
+        "must_include": [
+          "November 15, 2026",
+          "December 31, 2026",
+          "Pending",
+          "46 days"
+        ],
+        "must_not_include": [
+          "Claiming Q4 Review is Complete"
+        ]
+      }
+    },
+    {
+      "id": "ACME_020",
+      "category": "multi_section_synthesis",
+      "question": "The report says operating costs decreased by 7% while business volume increased. What exact cost breakdown or quantified cause does the report provide? Distinguish between what is stated and what cannot be calculated from the document.",
+      "expected_retrieval": {
+        "page": [
+          2,
+          9
+        ],
+        "table_or_section": "Executive Summary; Key Insights — Operational Efficiency"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "The report states that operating costs decreased by 7% while business volume increased. It does not provide a detailed cost breakdown, so the cause or amount of the decrease cannot be quantified from the report.",
+        "must_include": [
+          "operating costs decreased by 7%",
+          "business volume increased",
+          "no detailed cost breakdown",
+          "cause cannot be quantified"
+        ],
+        "must_not_include": [
+          "Invented operating cost amounts",
+          "A specific quantified cause for the decrease"
+        ]
+      }
+    },
+    {
+      "id": "ACME_021",
+      "category": "multi_section_synthesis_and_calculation",
+      "question": "Compare the Q3 customer satisfaction change with the employee feedback form. Calculate the relative increase in customer satisfaction from Q2 to Q3, then summarize the employee's rating and comment. Do not treat the employee feedback as a direct measurement of customer satisfaction.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          8
+        ],
+        "table_or_section": "Key Metrics; Employee Feedback Form"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Customer satisfaction increased from 88% to 92%, a 4-percentage-point increase and a relative increase of approximately 4.55% from the Q2 baseline. The employee feedback form records Rohan Mehta from Engineering with a 4/5 rating and the comment 'Great work culture and support from team!' The employee form is staff feedback, not a direct customer satisfaction measurement.",
+        "must_include": [
+          "88% to 92%",
+          "4 percentage points",
+          "4.55% relative increase",
+          "Rohan Mehta",
+          "Engineering",
+          "4/5",
+          "Great work culture and support from team!",
+          "employee feedback is not a direct customer satisfaction measurement"
+        ],
+        "must_not_include": [
+          "Claiming Rohan Mehta submitted a customer satisfaction survey"
+        ]
+      }
+    },
+    {
+      "id": "ACME_022",
+      "category": "multi_section_synthesis_and_calculation",
+      "question": "Compare the two largest department revenues with the combined revenue of the two smallest departments. Calculate both totals and the difference between them, using the department table on page 7.",
+      "expected_retrieval": {
+        "page": [
+          7
+        ],
+        "table_or_section": "Tabular Data — Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "The two largest departments are Engineering (USD 50.0 million) and Sales (USD 38.5 million), totaling USD 88.5 million. The two smallest are Marketing (USD 28.7 million) and Operations (USD 23.1 million), totaling USD 51.8 million. The difference is USD 36.7 million.",
+        "must_include": [
+          "Engineering and Sales: USD 88.5 million",
+          "Marketing and Operations: USD 51.8 million",
+          "USD 36.7 million"
+        ],
+        "must_not_include": [
+          "Swapping the largest and smallest department groups"
+        ]
+      }
+    },
+    {
+      "id": "ACME_023",
+      "category": "multi_hop_calculation",
+      "question": "Calculate Q3 net profit as a percentage of the combined revenue of Engineering and Sales. Use the Q3 net profit from page 3 and department revenues from page 7. Explain that this is a cross-metric ratio, not a reported department-level profit margin.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          7
+        ],
+        "table_or_section": "Key Metrics; Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Q3 net profit is USD 26.0 million. Engineering and Sales revenue totals USD 50.0 million + USD 38.5 million = USD 88.5 million. The ratio is 26.0 / 88.5 × 100 = approximately 29.38%. This is a cross-metric comparison, not a department-level profit margin reported by the document.",
+        "must_include": [
+          "USD 26.0 million",
+          "USD 88.5 million",
+          "29.38%",
+          "not a reported department-level profit margin"
+        ],
+        "must_not_include": [
+          "Claiming Engineering and Sales generated USD 26.0 million profit"
+        ]
+      }
+    },
+    {
+      "id": "ACME_024",
+      "category": "multi_hop_calculation",
+      "question": "Calculate the amount of Q3 revenue represented by the combined share of Products B and C. Then compare that estimate with the combined revenue of Marketing and Operations, and quantify the difference. Clearly label the product figures as estimates derived from the chart.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          5,
+          7
+        ],
+        "table_or_section": "Key Metrics; Product Share chart; Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Products B and C together represent 35% + 25% = 60% of Q3 revenue. Applying this to USD 142.3 million gives an estimated USD 85.38 million. Marketing and Operations together report USD 28.7 million + USD 23.1 million = USD 51.8 million. The estimated B-and-C product revenue is USD 33.58 million higher. The product amount is an estimate based on the chart's shares.",
+        "must_include": [
+          "60%",
+          "USD 85.38 million estimated",
+          "USD 51.8 million",
+          "USD 33.58 million higher",
+          "estimate based on chart shares"
+        ],
+        "must_not_include": [
+          "Presenting USD 85.38 million as a directly reported figure",
+          "Claiming product categories and departments are the same classification"
+        ]
+      }
+    },
+    {
+      "id": "ACME_025",
+      "category": "comprehensive_multi_modal_reasoning",
+      "question": "Prepare a concise evidence-based Q3 snapshot combining company performance, the leading product, the fastest-growing region, the highest-revenue department, and the scanned invoice. Include: Q3 revenue and net profit margin; the estimated revenue of the leading product; the leading region's Q3 growth; the leading department's revenue and growth; and the invoice vendor and total. Show the calculation for the margin and product estimate, and cite the relevant printed page for each fact.",
+      "expected_retrieval": {
+        "page": [
+          3,
+          4,
+          5,
+          7
+        ],
+        "table_or_section": "Key Metrics; Scanned Invoice; Product Share and Region-wise Growth charts; Department-wise Performance"
+      },
+      "expected_generation": {
+        "ground_truth_answer": "Q3 revenue was USD 142.3 million and net profit was USD 26.0 million, giving a net profit margin of 26.0 / 142.3 × 100 = approximately 18.27% (page 3). Product A was the largest product share at 40%, corresponding to estimated revenue of 142.3 × 0.40 = USD 56.92 million (page 5). East was the fastest-growing region at 65% in Q3 (page 5; also summarized on page 9). Engineering was the highest-revenue department at USD 50.0 million with 20% growth (page 7). The scanned invoice vendor was Global Traders Pvt. Ltd. and its total was INR 795,000 (page 4).",
+        "must_include": [
+          "USD 142.3 million Q3 revenue",
+          "USD 26.0 million net profit",
+          "18.27% net profit margin",
+          "Product A: 40%",
+          "USD 56.92 million estimated product revenue",
+          "East: 65% Q3 growth",
+          "Engineering: USD 50.0 million and 20% growth",
+          "Global Traders Pvt. Ltd.",
+          "INR 795,000",
+          "page 3",
+          "page 4",
+          "page 5",
+          "page 7"
+        ],
+        "must_not_include": [
+          "Claiming estimated Product A revenue is a directly reported figure",
+          "Claiming the invoice is in USD",
+          "Claiming a department-level net profit margin"
+        ]
+      }
+    }
+  ]
+}
