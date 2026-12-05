@@ -21,3 +21,7 @@ backend/data/*.pdf
 # OS
 .DS_Store
 Thumbs.db
+
+# User uploads and local databases
+backend/data/uploads/
+backend/*.db

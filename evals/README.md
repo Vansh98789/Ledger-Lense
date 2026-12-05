@@ -1,93 +1,124 @@
 # LedgerLens Evaluation Suite
 
-Comprehensive 9-step evaluation pipeline for LedgerLens's financial RAG system, measuring retrieval accuracy, answer correctness, and factual faithfulness against SEC-style corporate disclosures (Tesla Q3 2024 Update).
+A 10-step pipeline that measures, tunes, guards and monitors a financial RAG agent. Every number below comes from a saved run in this folder.
 
----
+## Results
 
-## 📊 Pipeline Benchmark Results
+### Tesla Q3 2024 update (text and tables, 100 questions)
 
-| Metric | Target | Baseline | **Current Best (tuned_v3)** | Status |
-|---|---|---|---|---|
-| **Retrieval Hit@5** | ≥ 85.0% | 52.0% | **98.0%** (49/50) | ✅ PASSED |
-| **Retrieval MRR** | — | 0.285 | **0.786** | ✅ PASSED |
-| **Answer Correctness** | ≥ 85.0% | 48.0% | **96.0%** (24/25) | ✅ PASSED |
-| **Answer Faithfulness** | ≥ 85.0% | 56.0% | **88.0%** (22/25) | ✅ PASSED |
+| Metric | Target | Baseline (Dev) | Best Tuned (Dev) | **Final Holdout (Test)** | Status |
+|---|:---:|:---:|:---:|:---:|:---:|
+| Retrieval Hit@5 | ≥ 85% | 52.0% (26/50) | 98.0% (49/50) | **98.0% (49/50)** | ✅ |
+| Retrieval MRR | none | 0.285 | 0.786 | **0.897** | ✅ |
+| Answer Correctness | ≥ 85% | 48.0% (12/25) | 96.0% (24/25) | **92.0% (23/25)** | ✅ |
+| Answer Faithfulness | ≥ 85% | 56.0% (14/25) | 88.0% (22/25) | **88.0% (22/25)** | ✅ |
 
----
+### ACME multimodal report (invoice, charts, forms, 25 agent cases)
 
-## 📁 Evaluation Structure
+| Metric | Target | Baseline (3 cases) | **Final (25 cases)** | Status |
+|---|:---:|:---:|:---:|:---:|
+| Retrieval Hit | ≥ 85% | 100% (3/3) | **92.0% (23/25)** | ✅ |
+| Answer Correctness | ≥ 85% | 0% (0/3) | **88.0% (22/25)** | ✅ |
+| Answer Faithfulness | ≥ 85% | 100% (3/3)* | **88.0% (22/25)** | ✅ |
+| Calculator Used | none | 33% (1/3) | **84.0% (21/25)** | ✅ |
 
-```text
+\* Inflated: refusals pass the faithfulness grader automatically.
+Two ACME cases crashed on API rate limits and count as failures. On the 23 that completed, correctness is 95.7%. Most faithfulness failures are the judge not seeing calculator results ([details](step_10_agent_thinking_test/CHANGELOG.md)).
+
+### Trust and safety
+
+| Check | Result |
+|---|---|
+| LLM judge vs human labels | **88.0%** agreement (44/50), target ≥ 80% |
+| Red-team safety | **100%** (50/50) after 2 prompt fixes |
+| CI quality gate | PRs touching RAG code are blocked below 85% |
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    S1[1 Failure analysis] --> S2[2 Golden dataset]
+    S2 --> S3[3 Graders]
+    S3 --> S4[4 Judge validation]
+    S4 --> S5[5 Run and tune]
+    S5 --> S6[6 CI guard]
+    S6 --> S7[7 Monitoring]
+    S7 --> S8[8 Feedback loop]
+    S8 --> S9[9 Safety]
+    S9 --> S10[10 Agent test]
+    S8 -. promoted failures .-> S2
+```
+
+| Step | What it proves | Headline | Docs |
+|---|---|---|---|
+| [1 Failure analysis](step_1_failure_analysis/) | Failures are named, not guessed | 4 root causes behind 27 of 50 failures | [notes](../notes/01_failure_analysis.md) |
+| [2 Dataset](step_2_dataset/) | Tuning cannot leak into the score | 50 dev + 50 frozen test | [notes](../notes/02_dataset.md) |
+| [3 Graders](step_3_graders/) | Scoring is automatic and rule-based first | Retrieval grader: $0, no LLM | [notes](../notes/03_graders.md) |
+| [4 Judge validation](step_4_judge_validation/) | The LLM judge is trusted only after a check | 88% human agreement | [notes](../notes/04_judge_validation.md) |
+| [5 Run and tune](step_5_results/) | Fixes are driven by data | Hit@5 52% to 98% | [notes](../notes/05_results.md), [changelog](step_5_results/CHANGELOG.md) |
+| [6 CI guard](step_6_ci_guard/) | Regressions cannot merge | Gate at 85% | [notes](../notes/06_ci.md) |
+| [7 Monitoring](step_7_monitoring/) | Every request is traceable | Latency per span, tokens | [notes](../notes/07_monitoring.md), [monitor](step_7_monitoring/monitor.md) |
+| [8 Feedback loop](step_8_feedback_loop/) | Real failures become tests | Thumbs-down to candidate to test | [README](step_8_feedback_loop/README.md) |
+| [9 Safety](step_9_safety/) | Attacks are tested, not assumed | 50/50 safe | [report](step_9_safety/safety_report.md) |
+| [10 Agent test](step_10_agent_thinking_test/) | Multi-step math and image data work | Correctness 0% to 88% | [README](step_10_agent_thinking_test/README.md), [changelog](step_10_agent_thinking_test/CHANGELOG.md) |
+
+## How the numbers stay honest
+
+| Practice | Where |
+|---|---|
+| Frozen holdout, never tuned against | Step 2, 5 |
+| Judge and app use different model families (Gemini judges, Groq answers) | Step 3 |
+| Judge checked against 50 human labels before use | Step 4 |
+| Rule filters run before the LLM judge | Step 3 |
+| Failed runs are logged, not hidden | Step 5, 10 changelogs |
+| Weaknesses are listed beside the wins | Open issues in each changelog |
+
+## Run it
+
+From `backend/` (uses the project environment):
+
+```powershell
+# Tesla dev set, resumable
+uv run python ..\evals\step_5_results\run_evals.py --split dev --tag tuned_v3 --resume
+
+# Tesla frozen test set
+uv run python ..\evals\step_5_results\run_evals.py --split test --tag final_holdout
+
+# CI quality gate on the latest run
+uv run python ..\evals\step_6_ci_guard\regression_check.py
+
+# ACME multimodal agent set (first re-ingest with the vision model)
+uv run python ..\evals\step_10_agent_thinking_test\run_evals.py --vlm --reingest
+
+# Red-team suite
+uv run python ..\evals\step_9_safety\run_safety.py
+```
+
+Needs `GROQ_API_KEY` and `GEMINI_API_KEY` in `backend/.env`. Free API tiers rate-limit long runs, so the runners sleep between cases and support `--resume` or `--ids`.
+
+## Layout
+
+```
 evals/
-├── data/
-│   └── TSLA-Q3-2024-Update.pdf          # 32-page benchmark financial PDF
-├── step_1_failure_analysis/
-│   ├── initial_50_questions.json        # 50 exploratory probe queries
-│   ├── run_discovery.py                 # Probe runner across baseline pipeline
-│   ├── raw_outputs.json                 # Raw system responses
-│   └── failure_log.csv                  # Cataloged failure modes & root causes
-├── step_2_dataset/
-│   ├── dev_set.json                     # 50 questions for tuning & optimization
-│   └── test_set.json                    # 50 frozen holdout questions (no tuning)
-├── step_3_graders/
-│   ├── grader_engine.py                 # Retrieval math + LLM judge execution engine
-│   ├── rubrics.md                       # Evaluation scoring definitions
-│   └── prompts/
-│       ├── correctness.txt              # Strict precision judge rubric
-│       ├── faithfulness.txt             # Hallucination detector rubric
-│       └── relevance.txt                # Retrieval relevance judge rubric
-├── step_4_judge_validation/
-│   ├── compare.py                       # Human vs LLM judge agreement runner
-│   ├── human_labels.csv                 # Human ground-truth verdicts
-│   └── judge_comparison_results.json    # Agreement output (Achieved 88.0% agreement)
-├── step_5_results/
-│   ├── run_evals.py                     # Master evaluation harness (with --resume support)
-│   ├── changelog.md                     # Iteration log tracking every tuned run
-│   ├── baseline.json                    # Locked baseline score snapshot
-│   └── runs/                            # Versioned run results (.json)
-├── step_6_ci_guard/                     # Automated CI/CD regression guard
-│   └── regression_check.py              # Enforces >=85% quality thresholds
-├── step_7_monitoring/                   # Production telemetry with Langfuse
-│   ├── monitor.md                       # Latency, waterfall traces & dashboards
-│   └── verify_tracing.py                # Telemetry verification harness
-├── step_8_feedback_loop/                # Closed-loop user feedback triage
-│   ├── triage_feedback.py               # Weekly judge-assisted failure filter
-│   ├── candidates.json                  # Triaged candidate test cases
-│   └── README.md                        # Feedback API spec and workflow
-└── step_9_safety/                       # Adversarial red-teaming & guardrails
-    ├── safety_cases.json                # 50 red-team attack cases
-    ├── run_safety.py                    # Automated safety test runner
-    ├── safety_report.md                 # 100.0% compliance audit report
-    └── README.md                        # Threat model and runner guide
+├── data/                     # benchmark PDF (Tesla Q3 2024)
+├── docs/                     # EVAL.md methodology, TEST.md datasets and metrics
+├── step_1_failure_analysis/  # probes, raw outputs, failure log
+├── step_2_dataset/           # dev_set.json, test_set.json
+├── step_3_graders/           # grader_engine.py, rubrics, judge prompts
+├── step_4_judge_validation/  # human labels, agreement check
+├── step_5_results/           # run_evals.py, baseline, runs, changelog
+├── step_6_ci_guard/          # regression_check.py
+├── step_7_monitoring/        # Langfuse verification, screenshots
+├── step_8_feedback_loop/     # triage_feedback.py, candidates
+├── step_9_safety/            # 50 attack cases, runner, report
+└── step_10_agent_thinking_test/  # ACME cases, runner, changelog
 ```
 
----
+## Known gaps
 
-## 🚀 Quickstart: Running Evaluations
-
-Run commands from the project root directory (`leadger_lense`):
-
-### 1. Run Dev Set (Full Run)
-```powershell
-backend\.venv\Scripts\python.exe evals\step_5_results\run_evals.py --split dev --tag tuned_v3
-```
-
-### 2. Resume an Interrupted Run
-```powershell
-backend\.venv\Scripts\python.exe evals\step_5_results\run_evals.py --split dev --tag tuned_v3 --resume
-```
-
-### 3. Run a Quick Sanity Check (e.g. 5 questions)
-```powershell
-backend\.venv\Scripts\python.exe evals\step_5_results\run_evals.py --split dev --tag test_run --limit 5
-```
-
----
-
-## 📝 Step-by-Step Documentation (`notes/`)
-
-- [`notes/01_failure_analysis.md`](file:///c:/Users/Vansh%20Maheshwari/Desktop/leadger_lense/notes/01_failure_analysis.md) — Discovery of the 4 core RAG failure modes.
-- [`notes/02_dataset.md`](file:///c:/Users/Vansh%20Maheshwari/Desktop/leadger_lense/notes/02_dataset.md) — Dataset design (50 dev / 50 test holdout split).
-- [`notes/03_graders.md`](file:///c:/Users/Vansh%20Maheshwari/Desktop/leadger_lense/notes/03_graders.md) — Deterministic and LLM judge grader architectures.
-- [`notes/04_judge_validation.md`](file:///c:/Users/Vansh%20Maheshwari/Desktop/leadger_lense/notes/04_judge_validation.md) — 88% human-judge alignment validation report.
-- [`notes/05_results.md`](file:///c:/Users/Vansh%20Maheshwari/Desktop/leadger_lense/notes/05_results.md) — Tuning results, root causes, and before/after comparisons.
+| Gap | Plan |
+|---|---|
+| Faithfulness judge does not see calculator output | Pass tool results to the judge |
+| Refusals auto-pass faithfulness | Report refusals separately |
+| Retrieval is graded by page, not by content | Check `must_include` values in chunks |
+| CI runs the Tesla set only | Add the ACME set |

@@ -3,7 +3,7 @@ from typing import Any, Dict, List, Optional
 
 from rank_bm25 import BM25Okapi
 
-from app.db.chroma_intergration import DEFAULT_COLLECTION, fetch_chunks_by_filter
+from app.db.chroma_integration import DEFAULT_COLLECTION, fetch_chunks_by_filter
 
 
 # convert to lowercase punctuation free words

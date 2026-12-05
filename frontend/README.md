@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LedgerLens Frontend
 
-## Getting Started
+The web client for [LedgerLens](../README.md), a financial document Q&A system. Users upload PDFs such as 10-Qs and earnings releases, wait for them to be indexed, and ask questions in plain English. Answers come back with page citations, a confidence label, and a thumbs up/down control that feeds the evaluation loop.
 
-First, run the development server:
+Built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS 4.
+
+## Features
+
+- Email and password sign up and sign in with JWT sessions
+- Drag-and-drop PDF upload with live ingestion status (`QUEUED`, `EXTRACTING`, `COMPLETED`, `FAILED`)
+- Multi-document scoping for each question
+- Answers with page-level source citations and a `HIGH` / `MEDIUM` / `LOW` confidence badge
+- Per-answer feedback linked to a Langfuse trace, so a bad rating can be traced to the exact retrieval and generation run
+
+## Quickstart
+
+Requirements: Node.js 20 or later, and the [backend](../backend) running on port 8000.
 
 ```bash
+cd frontend
+cp .env.local.example .env.local   # PowerShell: Copy-Item .env.local.example .env.local
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Default | Description |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8000` | Backend base URL, without a trailing slash |
 
-## Learn More
+`NEXT_PUBLIC_` variables are embedded in the browser bundle. Never put secrets in them.
 
-To learn more about Next.js, take a look at the following resources:
+### Scripts
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the dev server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project structure
 
-## Deploy on Vercel
+```
+frontend/
+├── app/            Routes (landing, auth, dashboard, chat), layout, global CSS
+├── components/     Shared UI (Logo)
+├── lib/api.ts      Typed API client and session helpers
+└── docs/           Architecture documentation
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Pages
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Route | Access | Description |
+|---|---|---|
+| `/` | Public | Landing page |
+| `/auth/signup`, `/auth/signin` | Public | Account creation and login |
+| `/dashboard` | Signed in | Upload documents and track indexing |
+| `/chat` | Signed in | Ask questions about selected documents |
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md): data flow, state management, API contract, design decisions and trade-offs, known limitations
+- [Root README](../README.md): the backend RAG pipeline and its evaluation results
+
+## Deployment
+
+Deploy to Vercel with **Root Directory** set to `frontend` and `NEXT_PUBLIC_API_URL` set to your backend URL. The backend must allow your frontend origin in its CORS settings.
+
+## Notes for contributors
+
+This project uses a Next.js version with changes from earlier releases. Before changing framework-level code, read the bundled docs in `node_modules/next/dist/docs/`. See [AGENTS.md](AGENTS.md).

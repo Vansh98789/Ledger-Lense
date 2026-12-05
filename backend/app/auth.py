@@ -1,12 +1,27 @@
+import logging
 import os
 from datetime import datetime, timedelta, timezone
 
 import bcrypt
 import jwt
+from dotenv import load_dotenv
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-JWT_SECRET = os.getenv("JWT_SECRET", "dev-secret-change-in-prod-min32chars!!")
+load_dotenv()
+
+_DEV_SECRET = "dev-secret-change-in-prod-min32chars!!"
+JWT_SECRET = os.getenv("JWT_SECRET") or _DEV_SECRET
+
+if JWT_SECRET == _DEV_SECRET or len(JWT_SECRET) < 32:
+    if os.getenv("ENVIRONMENT", "development").lower() == "production":
+        raise RuntimeError(
+            "JWT_SECRET must be set to a random value of 32+ characters in production."
+        )
+    logging.getLogger(__name__).warning(
+        "JWT_SECRET is missing, short, or the development default. Set a strong value in .env."
+    )
+
 JWT_ALGORITHM = "HS256"
 JWT_EXPIRE_HOURS = int(os.getenv("JWT_EXPIRE_HOURS", "24"))
 

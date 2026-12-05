@@ -1,4 +1,4 @@
-name: RAG Evaluation & Quality Gate
+﻿name: RAG Evaluation & Quality Gate
 
 on:
   pull_request:
@@ -28,6 +28,7 @@ jobs:
         with:
           python-version: '3.13'
           cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
 
       - name: Install System Dependencies (Tesseract OCR)
         run: |
@@ -38,7 +39,6 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r backend/requirements.txt
-          pip install langchain-google-genai rank-bm25 fastembed
 
       - name: Run RAG Evaluation (Step 5 Harness)
         env:

@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 
-from app.db.chroma_intergration import DEFAULT_COLLECTION
+from app.db.chroma_integration import DEFAULT_COLLECTION
 from app.observability.tracer import langfuse_context, observe
 from app.retrieval.hybrid import hybrid_search
 from app.retrieval.reranker import rerank_chunks

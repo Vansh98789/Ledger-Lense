@@ -1,3 +1,4 @@
+import os
 import uuid
 from typing import List, Optional
 
@@ -10,7 +11,7 @@ from fastapi import (
     UploadFile,
     status,
 )
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
@@ -21,6 +22,15 @@ from app.storage import load_pdf, save_pdf
 router = APIRouter(prefix="/api/documents", tags=["documents"])
 
 MAX_FILE_SIZE = 25 * 1024 * 1024  # 25 MB
+
+
+def _vlm_enabled() -> bool:
+    """Vision analysis (charts, invoices, images) runs when ANALYZE_VLM is not
+    "false" and a Gemini key is configured. Without a key it is skipped, so no
+    error text is stored as chunk content."""
+    if os.getenv("ANALYZE_VLM", "true").lower() == "false":
+        return False
+    return bool(os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY"))
 
 
 def _validate_pdf(data: bytes, filename: str) -> None:
@@ -57,7 +67,12 @@ def _run_ingestion(
         if not pdf_bytes:
             raise FileNotFoundError("PDF not found in storage.")
 
-        ingest_document(pdf_source=pdf_bytes, doc_id=doc_id, user_id=user_id)
+        ingest_document(
+            pdf_source=pdf_bytes,
+            doc_id=doc_id,
+            user_id=user_id,
+            analyze_vlm=_vlm_enabled(),
+        )
 
         doc.status = "COMPLETED"
         db.commit()
@@ -75,13 +90,12 @@ def _run_ingestion(
 
 
 class DocumentOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
     id: str
     filename: str
     status: str
     error_message: Optional[str] = None
-
-    class Config:
-        from_attributes = True
 
 
 class UploadResponse(BaseModel):

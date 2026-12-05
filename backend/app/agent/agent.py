@@ -6,7 +6,7 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.graph.message import add_messages
 from langgraph.prebuilt import ToolNode
 
-from app.db.chroma_intergration import DEFAULT_COLLECTION
+from app.db.chroma_integration import DEFAULT_COLLECTION
 from app.observability.tracer import observe
 from app.retrieval.generator import (
     _format_memory,

@@ -48,8 +48,8 @@ from app.extract_data import extract_data
 from app.clean_data import clean_extracted_items
 from app.chunking import chunk_document_items
 from app.embedding import embed_texts
-from app.db.chroma_intergration import upsert_chunks, delete_document_chunks
-from app.retreival import retrieve, answer_question
+from app.db.chroma_integration import upsert_chunks, delete_document_chunks
+from app.retrieval import retrieve, answer_question
 
 # ════════════════════════════════════════════════════════════════════════════
 # STEP 1: EXTRACTION

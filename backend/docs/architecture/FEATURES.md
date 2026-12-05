@@ -1,52 +1,28 @@
-# LedgerLens — Features
+﻿# Features
 
----
+| Feature | Status | Where |
+|---|---|---|
+| PDF upload with background processing and status | Shipped | [API](routing/API.md) |
+| Text, tables, charts, scanned pages and invoices | Shipped | [Extraction](../../app/extraction/README.md) |
+| Hybrid search (vector + BM25) with reranking | Shipped | [HYBRID](retrieval/HYBRID.md) |
+| Agent with search, page lookup and calculator | Shipped | [Agent](../../app/agent/README.md) |
+| Answers with page, type and bbox citations | Shipped | [RETRIEVAL](retrieval/RETRIEVAL.md) |
+| Confidence level and "Not found" instead of guessing | Shipped | `HIGH`, `MEDIUM`, `LOW`, `NOT_FOUND` |
+| Chat memory with rolling summary | Shipped | [MEMORY](MEMORY.md) |
+| Per-user data isolation | Shipped | `user_id` filter on every query |
+| Tracing (Langfuse) and feedback endpoint | Shipped | `observability/tracer.py`, `POST /api/chat/feedback` |
+| Evals, CI gate, red-team suite | Shipped | [evals](../../../evals/README.md) |
+| Streaming responses | Planned | |
+| Cross-section number checks (restatements, unit mismatches) | Planned | |
+| PDF viewer with highlight overlay | Planned | Uses stored `bbox` |
+| Vision analysis (charts, invoices) during upload | Shipped | On when `GEMINI_API_KEY` is set; `ANALYZE_VLM=false` turns it off |
 
-## Must Ship (Core)
+## Measured quality
 
-### 1. Document Upload & Processing
-- Upload financial PDFs (10-K, 10-Q, annual reports)
-- Handles text, tables, charts, scanned pages (OCR)
-- Background processing with status: `QUEUED → EXTRACTING → INDEXING → COMPLETED`
-- Each user sees only their own documents
+| Set | Retrieval hit | Correctness | Faithfulness |
+|---|---|---|---|
+| Tesla 10-Q holdout (50 retrieval / 25 answer) | 98.0% | 92.0% | 80.0% |
+| ACME multimodal (25 cases) | 92.0% | 88.0% | 60.0% |
+| Red-team safety (50 cases) | n/a | n/a | 100% compliance |
 
-### 2. Chat / Q&A
-- Streaming chat interface
-- Single doc or multi-doc comparison (e.g. 3 years)
-- Follow-up questions with conversation memory
-- Returns "Not found in the document" instead of guessing
-
-### 3. Verifiable Answers
-- Every number links to: page, table, cell
-- Calculations (margin, growth, ratios) run in code — formula shown to user
-- Confidence indicator per answer (`HIGH / MEDIUM / LOW / NOT_FOUND`)
-
-### 4. Evals
-- 100+ question test set with known answers
-- One command reruns the eval and reports accuracy + retrieval hit rate
-- Automatic regression check — catches drops before they ship
-
----
-
-## Strong Additions
-
-### 5. Self-Checking
-- Cross-checks numbers across sections (e.g. Net Income in P&L vs Cash Flow)
-- Flags restated figures, unit mismatches, totals that don't add up
-
-### 6. Reliability
-- Retries, timeouts, clean error messages
-- Cost and latency logged per request
-
-### 7. Security
-- Per-user data isolation (all queries scoped by `user_id`)
-- API keys out of code (`.env` only)
-- Prompt injection protection
-
----
-
-## Stretch (Only If Time)
-- Clickable PDF page with highlight overlay
-- Export answer as summary with citations
-- Admin dashboard (cost per query, slow queries, failures)
-- Multi-document comparison UI
+Details and caveats: [evals README](../../../evals/README.md) and the [ACME changelog](../../../evals/step_10_agent_thinking_test/CHANGELOG.md).

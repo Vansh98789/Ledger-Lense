@@ -1,32 +1,105 @@
 {
   "summary": {
-    "timestamp": "2026-12-05T12:07:38.948317",
+    "timestamp": "2026-12-05T12:50:06.639800",
     "tag": "agent",
     "prompt_version": "v3",
     "top_k": 5,
-    "analyze_vlm": false,
-    "total_time_seconds": 283.4,
-    "total_tests": 3,
+    "analyze_vlm": true,
+    "total_time_seconds": 1515.2,
+    "total_tests": 25,
     "errors": 2,
     "metrics": {
-      "retrieval_hit_pct": 33.33,
-      "retrieval_mrr": 0.333,
-      "correctness_pct": 0.0,
-      "faithfulness_pct": 33.33,
-      "calculator_usage_pct": 0.0
+      "retrieval_hit_pct": 92.0,
+      "retrieval_mrr": 0.873,
+      "correctness_pct": 88.0,
+      "faithfulness_pct": 60.0,
+      "calculator_usage_pct": 84.0
     },
     "counts": {
-      "retrieval_hits": "1/3",
-      "correctness_passes": "0/3",
-      "faithfulness_passes": "1/3",
-      "calculator_used": "0/3"
+      "retrieval_hits": "23/25",
+      "correctness_passes": "22/25",
+      "faithfulness_passes": "15/25",
+      "calculator_used": "21/25"
     },
     "by_category": {
-      "chart_retrieval_and_calculation": "0/2",
-      "ocr_extraction_and_calculation": "0/1"
+      "chart_retrieval_and_calculation": "4/5",
+      "comprehensive_multi_modal_reasoning": "0/1",
+      "date_retrieval_and_calculation": "2/2",
+      "image_retrieval_and_extraction": "1/1",
+      "multi_hop_calculation": "2/3",
+      "multi_page_synthesis_and_calculation": "1/1",
+      "multi_section_synthesis": "1/1",
+      "multi_section_synthesis_and_calculation": "2/2",
+      "ocr_extraction_and_calculation": "3/3",
+      "ocr_form_extraction": "1/1",
+      "table_retrieval_and_calculation": "2/2",
+      "trend_retrieval_and_calculation": "3/3"
     }
   },
   "results": [
+    {
+      "id": "ACME_001",
+      "category": "multi_hop_calculation",
+      "question": "Using the Q2 and Q3 figures in the Key Metrics table, calculate the net profit margin for each quarter. State the change in margin in percentage points and determine whether it improved or declined.",
+      "expected_page": [
+        3
+      ],
+      "ground_truth": "Q2 net profit margin = 22.1 / 120.5 × 100 = 18.34%. Q3 net profit margin = 26.0 / 142.3 × 100 = 18.27%. The margin declined by approximately 0.07 percentage points.",
+      "retrieved_pages": [
+        3,
+        3,
+        3,
+        3,
+        2
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Q2 net profit margin = 18.34% (22.1 M / 120.5 M * 100). Q3 net profit margin = 18.27% (26.0 M / 142.3 M * 100). The margin fell by 0.07 percentage points, indicating a slight decline.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Key Metrics table Q2 net profit revenue"
+          },
+          "output_preview": "[id=eval_acme_multimodal_2 | page=3 | type=text | score=7.471]\n2. Performance Overview\n\n2.1 Key Metrics\n\nMetric\nQ2 2026\nQ3 2026\nChange\n\nRevenue (USD M)\n120.5\n142.3\n+18%\n\nActive Users (M)\n3.2\n3.8\n+19%\n\nNet Profit (USD M)\n22.1\n26.0\n+18%\n\nCustomer Satisfaction\n88%\n92%\n+4 pp\n\n2.2 Revenue Trend\n\nRevenue "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(22.1 / 120.5) * 100",
+            "label": "Q2 net profit margin %"
+          },
+          "output_preview": "Q2 net profit margin %: (22.1 / 120.5) * 100 = 18.340248962655604"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(26.0 / 142.3) * 100",
+            "label": "Q3 net profit margin %"
+          },
+          "output_preview": "Q3 net profit margin %: (26.0 / 142.3) * 100 = 18.271257905832748"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "18.271257905832748 - 18.340248962655604",
+            "label": "Change in net profit margin pp"
+          },
+          "output_preview": "Change in net profit margin pp: 18.271257905832748 - 18.340248962655604 = -0.06899105682285622"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "{\n  \"verdict\": \"PASS\",\n  \"score\": 1.0,\n  \"reason\": \"The generated answer accurately calculates the net profit margins an"
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The net profit margins and calculations are derived strictly from the numbers provided in the context (Net Profit and Revenue for Q2 and Q3)."
+      },
+      "latency_seconds": 35.48
+    },
     {
       "id": "ACME_002",
       "category": "ocr_extraction_and_calculation",
@@ -37,24 +110,11 @@
       "ground_truth": "Vendor: Global Traders Pvt. Ltd. Invoice number: GT/2026/0847. Date: 15-10-2026. Laptop Pro: quantity 10, unit price INR 75,000, amount INR 750,000. Wireless Mouse: quantity 10, unit price INR 2,000, amount INR 20,000. Keyboard: quantity 10, unit price INR 2,500, amount INR 25,000. The sum is INR 795,000, matching the invoice total. Laptop Pros account for 750,000 / 795,000 × 100 = approximately 94.34% of the total.",
       "retrieved_pages": [
         4,
-        4,
-        4,
-        3,
-        1,
-        7,
-        5,
-        3,
-        7,
-        8,
-        2,
-        9,
-        7,
-        6,
-        8
+        4
       ],
       "retrieval_hit": true,
       "reciprocal_rank": 1.0,
-      "generated_answer": "The scanned invoice on page 4 provides the following details: Vendor: Global Traders Pvt. Ltd.; Invoice number: GT/2026/0847; Date: 15‑10‑2026; Total: INR 7,95,000. The document does not contain the line‑item table, so the description, quantity, unit price, and amount for each line item are not available, and therefore the percentage of the invoice spent on Laptop Pro purchases cannot be calculated.",
+      "generated_answer": "Vendor: GLOBAL TRADERS PVT. LTD.\nInvoice Number: GT/2026/0847\nDate: 15-10-2026\nLine Items:\n- Laptop Pro: Qty 10, Unit Price 75,000 INR, Amount 750,000 INR\n- Wireless Mouse: Qty 10, Unit Price 2,000 INR, Amount 20,000 INR\n- Keyboard: Qty 10, Unit Price 2,500 INR, Amount 25,000 INR\nTotal verified: 750,000 + 20,000 + 25,000 = 795,000 INR, which matches the invoice total of INR 7,95,000.\nPercentage of total spent on Laptop Pro purchases: 94.33962264150944% (≈ 94.34%).",
       "tool_steps": [
         {
           "tool": "get_document_page",
@@ -64,45 +124,25 @@
           "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. Ltd.; GT/2026/0"
         },
         {
-          "tool": "search_financial_docs",
+          "tool": "calculate_math",
           "args": {
-            "query": "GT/2026/0847"
+            "expression": "(750000/795000)*100",
+            "label": "Laptop Pro % of total"
           },
-          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=6.384]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
-        },
-        {
-          "tool": "search_financial_docs",
-          "args": {
-            "query": "Laptop Pro"
-          },
-          "output_preview": "[id=eval_acme_multimodal_3 | page=3 | type=table | score=-10.901]\n| Metric | Q22026 | Q32026 | Change |\n| --- | --- | --- | --- |\n| Revenue(USDM) | 1205\n. | 1423\n. | +18% |\n| ActiveUsers(M) | 32\n. | 38\n. | +19% |\n| NetProfit(USDM) | 221\n. | 260\n. | +18% |\n| CustomerSatisfaction | 88% | 92% | +4pp |\n"
-        },
-        {
-          "tool": "search_financial_docs",
-          "args": {
-            "query": "7,95,000"
-          },
-          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=0.754]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. L"
-        },
-        {
-          "tool": "search_financial_docs",
-          "args": {
-            "query": "Laptop"
-          },
-          "output_preview": "[id=eval_acme_multimodal_11 | page=6 | type=chart | score=-10.266]\n[VLM analysis error: Error code: 400 - {'error': {'message': 'The model `llama-3.2-11b-vision-preview` has been decommissioned and is no longer supported. Please refer to https://console.groq.com/docs/deprecations for a recommendatio"
+          "output_preview": "Laptop Pro % of total: (750000/795000)*100 = 94.33962264150944"
         }
       ],
       "correctness": {
-        "verdict": "FAIL",
-        "score": 0.0,
-        "reason": "The generated answer incorrectly claims the line-item table is missing, whereas the ground truth provides all line items and calculations."
-      },
-      "faithfulness": {
         "verdict": "PASS",
         "score": 1.0,
-        "reason": "Accurately refused without hallucinating external facts."
+        "reason": "The generated answer accurately extracts all required invoice details, verifies the total correctly, and calculates the percentage spent on Laptop Pro purchases with exact figures."
       },
-      "latency_seconds": 140.9
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The calculated percentage of total spent on Laptop Pro purchases is not present in the retrieved context and constitutes ungrounded arithmetic/parametric knowledge generation."
+      },
+      "latency_seconds": 12.62
     },
     {
       "id": "ACME_003",
@@ -113,15 +153,85 @@
         5
       ],
       "ground_truth": "Q3 revenue is USD 142.3 million. Product A (40%) contributes an estimated USD 56.92 million; Product B (35%) contributes USD 49.805 million; Product C (25%) contributes USD 35.575 million. The A–C difference is USD 21.345 million. Product A's estimated contribution is 60% greater than Product C's.",
-      "retrieved_pages": [],
-      "retrieval_hit": false,
-      "reciprocal_rank": 0.0,
-      "generated_answer": "",
-      "tool_steps": [],
-      "correctness": null,
-      "faithfulness": null,
-      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 197810, Requested 5478. Please try again in 23m40.416s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
-      "latency_seconds": 132.92
+      "retrieved_pages": [
+        3,
+        3,
+        3,
+        3,
+        5,
+        5,
+        5
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Using the Q3 2026 revenue of 142.3 million USD (as shown in the performance overview) and the product‑share percentages (Product A 40%, Product B 35%, Product C 25%), the revenue attributable to each product is:\n- Product A: 56.92 million USD\n- Product B: 49.805 million USD\n- Product C: 35.575 million USD\nThe dollar difference between the largest contribution (Product A) and the smallest (Product C) is 21.345 million USD. Product A’s revenue is about 60 % larger than Product C’s revenue.\n(Values taken from the verified calculator results.)",
+      "tool_steps": [
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 3
+          },
+          "output_preview": "[id=eval_acme_multimodal_2 | page=3 | type=text]\n2. Performance Overview\n\n2.1 Key Metrics\n\nMetric\nQ2 2026\nQ3 2026\nChange\n\nRevenue (USD M)\n120.5\n142.3\n+18%\n\nActive Users (M)\n3.2\n3.8\n+19%\n\nNet Profit (USD M)\n22.1\n26.0\n+18%\n\nCustomer Satisfaction\n88%\n92%\n+4 pp\n\n2.2 Revenue Trend\n\nRevenue rose from USD "
+        },
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 5
+          },
+          "output_preview": "[id=eval_acme_multimodal_8 | page=5 | type=scanned_text]\n4. Charts & Visual Data 4.1 Product Share\n\nProduct Share — Q3 2026\n\nProduct A\n\nProduct B Product C\n\n4.2 Region-wise Growth\n\nRegion-wise Growth\n\nMmm Q2 2026 Mmm Q3 2026\n\nNorth South East West\n\nInterpretation prompt: Product A has the largest sh"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "0.40*142.3",
+            "label": "Product A revenue (USD M)"
+          },
+          "output_preview": "Product A revenue (USD M): 0.40*142.3 = 56.92000000000001"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "0.35*142.3",
+            "label": "Product B revenue (USD M)"
+          },
+          "output_preview": "Product B revenue (USD M): 0.35*142.3 = 49.805"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(56.92-35.575)/35.575*100",
+            "label": "% larger of A over C"
+          },
+          "output_preview": "% larger of A over C: (56.92-35.575)/35.575*100 = 59.999999999999986"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "0.25*142.3",
+            "label": "Product C revenue (USD M)"
+          },
+          "output_preview": "Product C revenue (USD M): 0.25*142.3 = 35.575"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "56.92-35.575",
+            "label": "Difference USD M"
+          },
+          "output_preview": "Difference USD M: 56.92-35.575 = 21.345"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the exact revenue figures, differences, and percentage margins without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All calculations are derived strictly from numbers present in the context (revenue of 142.3 million USD and product shares of 40%, 35%, and 25%)."
+      },
+      "latency_seconds": 87.84
     },
     {
       "id": "ACME_004",
@@ -131,6 +241,1096 @@
         5
       ],
       "ground_truth": "North: 52% to 58% (+6 percentage points); South: 45% to 50% (+5 pp); East: 60% to 65% (+5 pp); West: 48% to 53% (+5 pp). Q2 average = 51.25%; Q3 average = 56.5%; average improvement = 5.25 percentage points. North had the largest improvement at 6 percentage points.",
+      "retrieved_pages": [
+        5,
+        5,
+        5
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Q2 growth: North 52%, South 45%, East 60%, West 48%. Q3 growth: North 58%, South 50%, East 65%, West 52.5%. Average Q2 growth: 51.25% (verified). Average Q3 growth: 56.375% (verified). The region with the largest Q2‑to‑Q3 percentage‑point improvement is North, improving by 6 percentage points.",
+      "tool_steps": [
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 5
+          },
+          "output_preview": "[id=eval_acme_multimodal_8 | page=5 | type=scanned_text]\n4. Charts & Visual Data 4.1 Product Share\n\nProduct Share — Q3 2026\n\nProduct A\n\nProduct B Product C\n\n4.2 Region-wise Growth\n\nRegion-wise Growth\n\nMmm Q2 2026 Mmm Q3 2026\n\nNorth South East West\n\nInterpretation prompt: Product A has the largest sh"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(52+45+60+48)/4",
+            "label": "Q2 average growth"
+          },
+          "output_preview": "Q2 average growth: (52+45+60+48)/4 = 51.25"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(58+50+65+52.5)/4",
+            "label": "Q3 average growth"
+          },
+          "output_preview": "Q3 average growth: (58+50+65+52.5)/4 = 56.375"
+        }
+      ],
+      "correctness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer calculated the Q3 average incorrectly as 56.375% instead of the correct 56.5%."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer incorrectly claims that North has the largest Q2-to-Q3 percentage-point improvement (6 points), whereas East improved by 5 percentage points (60% to 65%), but North improved from 52% to 58% (6 points), wait—both North and East improved by 6 and 5 points respectively, but the calculation or claim for percentage-point improvements ignores the math or facts, and furthermore, calculating averages (51.25% and 56.375%) introduces unsupported external numbers/computations not present in the context."
+      },
+      "latency_seconds": 12.28
+    },
+    {
+      "id": "ACME_005",
+      "category": "multi_page_synthesis_and_calculation",
+      "question": "The department table lists revenue for Engineering, Sales, Marketing, and Operations. Calculate the sum of these four department revenues, compare it with total Q3 company revenue, and quantify any difference. Do not assume the department figures exactly reconcile to company revenue.",
+      "expected_page": [
+        3,
+        7
+      ],
+      "ground_truth": "The four department revenues sum to USD 50.0M + 38.5M + 28.7M + 23.1M = USD 140.3 million. Total Q3 company revenue is USD 142.3 million. The listed department total is USD 2.0 million lower than company revenue; the report does not explain this difference.",
+      "retrieved_pages": [
+        7,
+        7,
+        7,
+        10,
+        2,
+        3,
+        3,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The four department revenues sum to 140.3 million USD. The total Q3 company revenue is 142.3 million USD, leaving a difference of 2.0 million USD, which is about 1.41% of the total Q3 revenue.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "department table revenue Engineering Sales Marketing Operations Q3"
+          },
+          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text | score=5.203]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNo"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "50.0+38.5+28.7+23.1",
+            "label": "Sum of department revenues"
+          },
+          "output_preview": "Sum of department revenues: 50.0+38.5+28.7+23.1 = 140.3"
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 2026 total revenue"
+          },
+          "output_preview": "[id=eval_acme_multimodal_2 | page=3 | type=text | score=8.509]\n2. Performance Overview\n\n2.1 Key Metrics\n\nMetric\nQ2 2026\nQ3 2026\nChange\n\nRevenue (USD M)\n120.5\n142.3\n+18%\n\nActive Users (M)\n3.2\n3.8\n+19%\n\nNet Profit (USD M)\n22.1\n26.0\n+18%\n\nCustomer Satisfaction\n88%\n92%\n+4 pp\n\n2.2 Revenue Trend\n\nRevenue "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "142.3-140.3",
+            "label": "Difference between total Q3 revenue and sum of department revenues"
+          },
+          "output_preview": "Difference between total Q3 revenue and sum of department revenues: 142.3-140.3 = 2.0"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(2.0/142.3)*100",
+            "label": "Percentage difference"
+          },
+          "output_preview": "Percentage difference: (2.0/142.3)*100 = 1.4054813773717498"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the department sum, compares it to total Q3 revenue, identifies the exact difference without inventing a reason or claiming they reconcile, and respects all constraints."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All generated calculations and claims are derived from numbers present in the context (Engineering: 50.0, Sales: 38.5, Marketing: 28.7, Operations: 23.1, sum = 140.3; Total Q3 revenue: 142.3) and arithmetic is accurate."
+      },
+      "latency_seconds": 85.79
+    },
+    {
+      "id": "ACME_006",
+      "category": "table_retrieval_and_calculation",
+      "question": "Identify the two departments with the highest revenue. Calculate their combined revenue and its share of total Q3 company revenue. Also state each department's reported growth rate.",
+      "expected_page": [
+        3,
+        7
+      ],
+      "ground_truth": "Engineering is highest at USD 50.0 million with 20% growth; Sales is second at USD 38.5 million with 17% growth. Combined revenue is USD 88.5 million. This is 88.5 / 142.3 × 100 = approximately 62.19% of Q3 company revenue.",
+      "retrieved_pages": [
+        9,
+        7,
+        2,
+        7,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.5,
+      "generated_answer": "The two departments with the highest revenue are Engineering (USD 50.0 million) and Sales (USD 38.5 million). Their combined revenue is USD 88.5 million, which represents 62.19% of total Q3 revenue (USD 142.3 million). Reported growth rates are +20% for Engineering and +17% for Sales.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 department revenue growth rate"
+          },
+          "output_preview": "[id=eval_acme_multimodal_19 | page=9 | type=text | score=5.535]\n8. Key Insights\n\nStrong Growth\n\nRevenue increased by 18% quarter over quarter, reaching USD 142.3 million. Premium product adoption was the primary\ndriver identified by management.\n\nHigh Satisfaction\n\nCustomer satisfaction rose to 92%. "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(88.5 / 142.3) * 100",
+            "label": "Combined revenue share % of total Q3 revenue"
+          },
+          "output_preview": "Combined revenue share % of total Q3 revenue: (88.5 / 142.3) * 100 = 62.19255094869992"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately identifies the top two departments, their exact revenues, growth rates, combined total, and percentage share without using any forbidden assumptions."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All numbers, department names, revenues, growth rates, and total revenue figures are directly supported by the retrieved context, and the percentage calculation is accurately derived from the context values."
+      },
+      "latency_seconds": 12.58
+    },
+    {
+      "id": "ACME_007",
+      "category": "table_retrieval_and_calculation",
+      "question": "Calculate the combined revenue of Marketing and Operations. What percentage of total Q3 company revenue does this combined amount represent? Include the individual growth rates of both departments.",
+      "expected_page": [
+        3,
+        7
+      ],
+      "ground_truth": "Marketing revenue is USD 28.7 million with 14% growth. Operations revenue is USD 23.1 million with 12% growth. Combined revenue is USD 51.8 million, equal to approximately 36.40% of total Q3 revenue of USD 142.3 million.",
+      "retrieved_pages": [
+        3,
+        2,
+        3,
+        9,
+        10,
+        7,
+        7
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The combined revenue of Marketing (USD 28.7 million) and Operations (USD 23.1 million) is USD 51.8 million. This amount represents 36.40196767392831 % of total Q3 2026 revenue (USD 142.3 million). The individual department growth rates are: Marketing +14 % and Operations +12 %.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 marketing revenue"
+          },
+          "output_preview": "[id=eval_acme_multimodal_2 | page=3 | type=text | score=5.300]\n2. Performance Overview\n\n2.1 Key Metrics\n\nMetric\nQ2 2026\nQ3 2026\nChange\n\nRevenue (USD M)\n120.5\n142.3\n+18%\n\nActive Users (M)\n3.2\n3.8\n+19%\n\nNet Profit (USD M)\n22.1\n26.0\n+18%\n\nCustomer Satisfaction\n88%\n92%\n+4 pp\n\n2.2 Revenue Trend\n\nRevenue "
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Marketing department revenue Q3 2026"
+          },
+          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text | score=6.320]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNo"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(28.7 + 23.1) / 142.3 * 100",
+            "label": "Combined Marketing and Operations revenue percentage of total Q3 revenue"
+          },
+          "output_preview": "Combined Marketing and Operations revenue percentage of total Q3 revenue: (28.7 + 23.1) / 142.3 * 100 = 36.40196767392831"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "28.7 + 23.1",
+            "label": "Combined Marketing and Operations revenue"
+          },
+          "output_preview": "Combined Marketing and Operations revenue: 28.7 + 23.1 = 51.8"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately provides all financial figures, growth rates, and percentages matching the ground truth without using forbidden values."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All generated numbers, department revenues, growth rates, and total Q3 revenue are derived strictly and accurately from the provided context."
+      },
+      "latency_seconds": 66.29
+    },
+    {
+      "id": "ACME_008",
+      "category": "trend_retrieval_and_calculation",
+      "question": "The revenue trend chart gives Q1 revenue, while the performance table gives Q2 and Q3 revenue. Calculate the absolute revenue increase from Q1 to Q3 and the percentage increase relative to Q1.",
+      "expected_page": [
+        3
+      ],
+      "ground_truth": "Q1 revenue was USD 98.7 million and Q3 revenue was USD 142.3 million. The absolute increase was USD 43.6 million. The percentage increase relative to Q1 was 43.6 / 98.7 × 100 = approximately 44.17%.",
+      "retrieved_pages": [
+        3,
+        3,
+        3,
+        2,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The absolute revenue increase from Q1 (98.7 USD M) to Q3 (142.3 USD M) is 43.6 USD M, which represents a percentage increase of approximately 44.17% relative to Q1.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q1 revenue"
+          },
+          "output_preview": "[id=eval_acme_multimodal_5 | page=3 | type=chart | score=4.230]\n### Chart Title: Quarterly Revenue Trend\n**Metric & Units:** Revenue in USD millions\n\n#### Structured Data:\n| Period / Category | Value | Notes / Breakdown |\n|---|---|---|\n| Q1 2026 | 98.7 | [illegible] |\n| Q2 2026 | 120.5 | [illegible]"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(142.3 - 98.7)",
+            "label": "absolute revenue increase USD M"
+          },
+          "output_preview": "absolute revenue increase USD M: (142.3 - 98.7) = 43.60000000000001"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(142.3 - 98.7) / 98.7 * 100",
+            "label": "percentage revenue increase relative to Q1"
+          },
+          "output_preview": "percentage revenue increase relative to Q1: (142.3 - 98.7) / 98.7 * 100 = 44.174265450861206"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the absolute and percentage increase from Q1 to Q3 without using prohibited baselines or terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All figures (Q1 revenue of 98.7, Q3 revenue of 142.3) are present in the context, and the calculated difference and percentage increase are mathematically sound derivations based strictly on the provided data."
+      },
+      "latency_seconds": 36.61
+    },
+    {
+      "id": "ACME_009",
+      "category": "trend_retrieval_and_calculation",
+      "question": "Calculate the absolute and percentage increase in active users from Q2 to Q3. Compare your calculated percentage with the rounded change stated in the report.",
+      "expected_page": [
+        3
+      ],
+      "ground_truth": "Active users increased from 3.2 million to 3.8 million, an absolute increase of 0.6 million. The calculated percentage increase is 0.6 / 3.2 × 100 = 18.75%, which rounds to the report's stated 19%.",
+      "retrieved_pages": [
+        3,
+        3,
+        2,
+        3,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The active‑user count rose from 3.2 M in Q2 2026 to 3.8 M in Q3 2026, an absolute increase of 0.6 M users (0.5999999999999996 M). The calculated percentage increase is (3.8‑3.2)/3.2 × 100 ≈ 18.75 % (18.74999999999999 %). The report rounds this change to +19 %, which is slightly higher than the precise 18.75 % figure.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "active users Q2"
+          },
+          "output_preview": "[id=eval_acme_multimodal_4 | page=3 | type=scanned_text | score=5.924]\nMetric Q2 2026 Q3 2026 Change\n\nRevenue (USD M) 120.5 142.3 +18%\nActive Users (M) 3.2 3.8 +19%\nNet Profit (USD M) 22.1 26.0 +18%\n\nCustomer Satisfaction 88% 92% +4 pp\n\n---\n\n[id=eval_acme_multimodal_2 | page=3 | type=text | score=4."
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "3.8-3.2",
+            "label": "Absolute increase active users (M)"
+          },
+          "output_preview": "Absolute increase active users (M): 3.8-3.2 = 0.5999999999999996"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(3.8-3.2)/3.2*100",
+            "label": "Percentage increase active users"
+          },
+          "output_preview": "Percentage increase active users: (3.8-3.2)/3.2*100 = 18.74999999999999"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the absolute and percentage increase in active users and correctly compares it to the report's rounded figure without violating any constraints."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All generated claims, numbers, and calculations are directly supported by or mathematically derived from the provided context."
+      },
+      "latency_seconds": 16.86
+    },
+    {
+      "id": "ACME_010",
+      "category": "trend_retrieval_and_calculation",
+      "question": "Customer satisfaction rose from Q2 to Q3. Calculate the percentage-point increase and the relative percentage increase from the Q2 baseline. Explain the difference between these two measures.",
+      "expected_page": [
+        3
+      ],
+      "ground_truth": "Customer satisfaction increased from 88% to 92%. The percentage-point increase is 4 points. The relative increase is (92 − 88) / 88 × 100 = approximately 4.55%. Percentage points measure the direct difference between the two rates; relative percentage increase expresses that difference as a proportion of the original 88%.",
+      "retrieved_pages": [
+        3,
+        2,
+        3,
+        9,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Customer satisfaction rose from 88% in Q2 to 92% in Q3. The percentage‑point increase is 92 % - 88 % = 4 percentage points. The relative percentage increase, calculated as (92 % - 88 %)/88 % × 100, is approximately 4.55 %. The percentage‑point increase measures the simple arithmetic difference between the two percentages, while the relative percentage increase expresses that difference as a proportion of the original (Q2) level, showing how much larger the Q3 figure is relative to the Q2 baseline.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "customer satisfaction Q2"
+          },
+          "output_preview": "[id=eval_acme_multimodal_4 | page=3 | type=scanned_text | score=6.082]\nMetric Q2 2026 Q3 2026 Change\n\nRevenue (USD M) 120.5 142.3 +18%\nActive Users (M) 3.2 3.8 +19%\nNet Profit (USD M) 22.1 26.0 +18%\n\nCustomer Satisfaction 88% 92% +4 pp\n\n---\n\n[id=eval_acme_multimodal_1 | page=2 | type=text | score=5."
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "92 - 88",
+            "label": "percentage-point increase"
+          },
+          "output_preview": "percentage-point increase: 92 - 88 = 4"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(92 - 88) / 88 * 100",
+            "label": "relative percentage increase"
+          },
+          "output_preview": "relative percentage increase: (92 - 88) / 88 * 100 = 4.545454545454546"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "92 - 88",
+            "label": "percentage-point increase"
+          },
+          "output_preview": "percentage-point increase: 92 - 88 = 4"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the percentage-point increase and relative percentage increase, provides the correct explanation of both measures, and avoids all forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer introduces external mathematical calculations and explanations (such as relative percentage increase of 4.55%) that are not found or required in the provided text."
+      },
+      "latency_seconds": 39.37
+    },
+    {
+      "id": "ACME_011",
+      "category": "ocr_extraction_and_calculation",
+      "question": "From the scanned invoice, calculate the combined amount spent on Wireless Mice and Keyboards. Then calculate how much more was spent on Laptop Pros than on those two categories combined, and express that difference as a percentage of the invoice total.",
+      "expected_page": [
+        4
+      ],
+      "ground_truth": "Wireless Mice cost INR 20,000 and Keyboards cost INR 25,000, for a combined INR 45,000. Laptop Pros cost INR 750,000. The difference is INR 705,000. As a share of the INR 795,000 invoice total, the difference is approximately 88.68%.",
+      "retrieved_pages": [
+        4,
+        4,
+        10,
+        3,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The combined amount spent on Wireless Mice and Keyboards is INR 45,000. Laptop Pros were spent on by INR 705,000 more than those two categories combined, which equals 88.68% of the invoice total (795,000 INR).",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Wireless Mice invoice amount"
+          },
+          "output_preview": "[id=eval_acme_multimodal_7 | page=4 | type=scanned_text | score=5.743]\nGLOBAL TRADERS PVT. LTD.\n123 Business Avenue, New Delhi - 110001\n\nBill To: Acme Corp\n456 Tech Park, Bengaluru - 560001\n\nINVOICE\n\nInvoice No: GT/2026/0847\nDate: 15-10-2026\n\nDescription Qty i Unit Price (INR) | Amount (INR)\nLaptop "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(705000 / 795000) * 100",
+            "label": "Laptop Pro excess as % of total"
+          },
+          "output_preview": "Laptop Pro excess as % of total: (705000 / 795000) * 100 = 88.67924528301887"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly calculates all required financial figures and percentages without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The calculated percentage (88.68%) is mathematically incorrect (750,000 / 795,000 is approximately 94.34%), making the numerical claim unfaithful to the provided context."
+      },
+      "latency_seconds": 19.4
+    },
+    {
+      "id": "ACME_012",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Calculate the average line-item amount per listed product category on the scanned invoice, and calculate the average quantity per category. List the three quantities used so the calculation can be checked.",
+      "expected_page": [
+        4
+      ],
+      "ground_truth": "The three line-item amounts are INR 750,000, INR 20,000, and INR 25,000. Their average is INR 795,000 / 3 = INR 265,000 per product category. The quantities are 10, 10, and 10, so the average quantity is 10 units per category.",
+      "retrieved_pages": [
+        4,
+        4,
+        5,
+        10,
+        3
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The average line‑item amount per product category on the scanned invoice is 265,000.0 INR (as given by the Verified Calculator Results). The three quantities listed on the invoice are 10, 10, and 10. The average quantity per category is (10 + 10 + 10) / 3 = 10.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "invoice line items product category amount quantity"
+          },
+          "output_preview": "[id=eval_acme_multimodal_6 | page=4 | type=text | score=-2.147]\n3. Scanned Source Document — Invoice\n\nThe invoice below is embedded as a raster scan rather than selectable PDF text. Use OCR to retrieve vendor, invoice\nnumber, date, line items, and total.\n\nExpected invoice facts: Global Traders Pvt. "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "750000+20000+25000",
+            "label": "total amount"
+          },
+          "output_preview": "total amount: 750000+20000+25000 = 795000"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "795000/3",
+            "label": "average line-item amount"
+          },
+          "output_preview": "average line-item amount: 795000/3 = 265000.0"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the average line-item amount, correctly lists the three quantities, and computes the correct average quantity without violating any constraints."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer references 'Verified Calculator Results' and computes an average line-item amount not found in the context."
+      },
+      "latency_seconds": 23.29
+    },
+    {
+      "id": "ACME_013",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Using the product-share chart, calculate the combined share of Products A and B, the share of Product C, and the percentage-point difference between the combined A-and-B share and Product C. Also state the ratio of A-and-B share to C share.",
+      "expected_page": [
+        5
+      ],
+      "ground_truth": "Product A is 40%, Product B is 35%, and Product C is 25%. A and B together represent 75%. This exceeds Product C by 50 percentage points. The ratio of combined A-and-B share to C share is 75:25, or 3:1.",
+      "retrieved_pages": [
+        5,
+        5,
+        10,
+        9,
+        2
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Combined share of Products A and B is 75%, share of Product C is 25%, the percentage‑point difference between them is 50 points, and the ratio of the combined A‑and‑B share to C share is 3.0.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "product-share chart"
+          },
+          "output_preview": "[id=eval_acme_multimodal_9 | page=5 | type=chart | score=6.850]\n### Chart Title: Product Share — Q3 2026\n**Metric & Units:** Product Share Percentage (%)\n\n#### Structured Data:\n| Period / Category | Value | Notes / Breakdown |\n|---|---|---|\n| Product A | 40% | Q3 2026 |\n| Product B | 35% | Q3 2026 |"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "40 + 35",
+            "label": "Combined A and B share %"
+          },
+          "output_preview": "Combined A and B share %: 40 + 35 = 75"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "75 - 25",
+            "label": "Percentage-point difference"
+          },
+          "output_preview": "Percentage-point difference: 75 - 25 = 50"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "75 / 25",
+            "label": "Ratio A+B to C"
+          },
+          "output_preview": "Ratio A+B to C: 75 / 25 = 3.0"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the combined share, individual share, percentage-point difference, and ratio without using any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All calculations (combined share of A and B at 75%, share of C at 25%, difference of 50 points, and ratio of 3.0) are derived strictly and accurately from the product share percentages provided in the context."
+      },
+      "latency_seconds": 36.31
+    },
+    {
+      "id": "ACME_014",
+      "category": "chart_retrieval_and_calculation",
+      "question": "From the region-wise growth chart, calculate the range of Q3 regional growth rates (highest minus lowest). Identify the highest- and lowest-growth regions and state their rates.",
+      "expected_page": [
+        5
+      ],
+      "ground_truth": "East has the highest Q3 regional growth at 65%. South has the lowest at 50%. The range is 65% − 50% = 15 percentage points.",
+      "retrieved_pages": [
+        5,
+        5,
+        9,
+        10,
+        2
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The highest Q3 growth rate was in the East region at 65%, and the lowest was in the South region at 50%. The range between the highest and lowest Q3 regional growth rates is 15 percentage points.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "region-wise growth chart Q3"
+          },
+          "output_preview": "[id=eval_acme_multimodal_10 | page=5 | type=chart | score=8.364]\n### Chart Title: Region-wise Growth\n**Metric & Units:** Growth (%)\n\n#### Structured Data:\n| Period / Category | Value | Notes / Breakdown |\n|---|---|---|\n| North | Q2 2026: 52% | Q3 2026: 58% |\n| South | Q2 2026: 45% | Q3 2026: 50% |\n|"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "65 - 50",
+            "label": "Q3 regional growth rate range (percentage points)"
+          },
+          "output_preview": "Q3 regional growth rate range (percentage points): 65 - 50 = 15"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly identifies the highest and lowest growth regions, their respective rates, and the correct range without including any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All facts and calculations regarding the highest and lowest Q3 regional growth rates and their difference (65% vs 50%, difference of 15 percentage points) are fully supported by the text."
+      },
+      "latency_seconds": 10.97
+    },
+    {
+      "id": "ACME_015",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Calculate the average Q3 growth rate across North, South, East, and West. Then calculate how many percentage points East is above that average.",
+      "expected_page": [
+        5,
+        9
+      ],
+      "ground_truth": "Q3 regional growth rates are North 58%, South 50%, East 65%, and West 53%. Their average is (58 + 50 + 65 + 53) / 4 = 56.5%. East is 8.5 percentage points above this average.",
+      "retrieved_pages": [
+        5,
+        5,
+        9,
+        2,
+        10
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The average Q3 growth rate across the four regions is 56.5%. The East region’s growth of 65% is 8.5 percentage points above this average.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 growth North South East West"
+          },
+          "output_preview": "[id=eval_acme_multimodal_8 | page=5 | type=scanned_text | score=7.289]\n4. Charts & Visual Data 4.1 Product Share\n\nProduct Share — Q3 2026\n\nProduct A\n\nProduct B Product C\n\n4.2 Region-wise Growth\n\nRegion-wise Growth\n\nMmm Q2 2026 Mmm Q3 2026\n\nNorth South East West\n\nInterpretation prompt: Product A has "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "58+50+65+53",
+            "label": "sum of Q3 growth rates"
+          },
+          "output_preview": "sum of Q3 growth rates: 58+50+65+53 = 226"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "226/4",
+            "label": "average Q3 growth"
+          },
+          "output_preview": "average Q3 growth: 226/4 = 56.5"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "65-56.5",
+            "label": "East above average"
+          },
+          "output_preview": "East above average: 65-56.5 = 8.5"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer correctly calculates the average Q3 growth rate as 56.5% and accurately determines that East is 8.5 percentage points above this average without violating any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The calculated average of 56.5% derived strictly from the Q3 regional growth numbers (58% + 50% + 65% + 53% = 226; 226 / 4 = 56.5%) and the difference of 8.5 percentage points are accurate arithmetic based on the provided context."
+      },
+      "latency_seconds": 23.26
+    },
+    {
+      "id": "ACME_016",
+      "category": "image_retrieval_and_extraction",
+      "question": "Describe the image on page 6 and retrieve its caption. The report also states the office's approximate floor area. Include the stated area and the three purposes the office is designed to support.",
+      "expected_page": [
+        6
+      ],
+      "ground_truth": "The image is an illustration of a multi-storey office building with rows of windows, a central entrance, trees, and a landscaped foreground. Its caption is: 'Illustration of Acme Corp's new Bengaluru office.' The office spans approximately 50,000 square feet and is designed to support collaboration, product engineering, and customer operations.",
+      "retrieved_pages": [
+        6,
+        10,
+        2,
+        8,
+        9
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The image on page 6 is an illustration of Acme Corp’s new Bengaluru office (caption: “Figure 2: Illustration of Acme Corp's new Bengaluru office.”). The office spans approximately 50,000 square feet and is designed to support collaboration, product engineering, and customer operations.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "page 6 image caption office approximate floor area designed to support three purposes"
+          },
+          "output_preview": "[id=eval_acme_multimodal_11 | page=6 | type=text | score=-1.134]\n5. Image Content\n\nFigure 2: Illustration of Acme Corp's new Bengaluru office.\n\nThe office spans approximately 50,000 square feet and is designed to support collaboration, product engineering, and\ncustomer operations.\n\nImage-specific re"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately describes the image, retrieves the caption, provides the correct floor area, and lists the three specified purposes without violating any constraints."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All claims regarding the office illustration, its caption, size, and design purposes are fully supported by the retrieved context on page 6."
+      },
+      "latency_seconds": 9.17
+    },
+    {
+      "id": "ACME_017",
+      "category": "ocr_form_extraction",
+      "question": "Extract every labeled field from the employee feedback form on page 8. Also convert the employee's rating to a percentage of the maximum possible rating.",
+      "expected_page": [
+        8
+      ],
+      "ground_truth": "Name: Rohan Mehta. Department: Engineering. Rating: 4 out of 5. Comment: 'Great work culture and support from team!' Submitted: 20 Oct 2026. The rating is 4 / 5 × 100 = 80% of the maximum possible rating.",
+      "retrieved_pages": [
+        8,
+        10,
+        8,
+        9,
+        1
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "Name: Rohan Mehta; Department: Engineering; Rating: 4/5; Comment: Great work culture and support from team!; Submitted: 20 Oct 2026; Rating percentage: 80.0%",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "employee feedback form page 8"
+          },
+          "output_preview": "[id=eval_acme_multimodal_17 | page=8 | type=text | score=5.481]\n7. Form Data — Employee Feedback\n\nThis feedback form is embedded as an image to test OCR of labeled fields, rating marks, and comment text.\n\nExpected extracted fields: Name Rohan Mehta; Department Engineering; Rating 4/5; Comment “Great"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(4/5) * 100",
+            "label": "Rating percentage"
+          },
+          "output_preview": "Rating percentage: (4/5) * 100 = 80.0"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately extracts all labeled fields and correctly calculates the rating percentage without violating any negative constraints."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer includes a calculation ('Rating percentage: 80.0%') that is not present or directly supported in the retrieved context."
+      },
+      "latency_seconds": 10.61
+    },
+    {
+      "id": "ACME_018",
+      "category": "date_retrieval_and_calculation",
+      "question": "List the three project milestones, their target dates, and statuses from page 7. Calculate the number of calendar days between the Launch v2.0 target date and the Scale Infrastructure target date.",
+      "expected_page": [
+        7
+      ],
+      "ground_truth": "Launch v2.0: Nov 30, 2026 — Complete. Scale Infrastructure: Dec 15, 2026 — Complete. Q4 Review: Dec 31, 2026 — Pending. The calendar interval from Nov 30 to Dec 15, 2026 is 15 days.",
+      "retrieved_pages": [
+        7,
+        7,
+        7,
+        10,
+        4
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The three project milestones on page 7 are:\n1. Launch v2.0 – Target Date: Nov 30, 2026 – Status: Complete\n2. Scale Infrastructure – Target Date: Dec 15, 2026 – Status: Complete\n3. Q4 Review – Target Date: Dec 31, 2026 – Status: Pending\nThe number of calendar days between the Launch v2.0 target date (Nov 30, 2026) and the Scale Infrastructure target date (Dec 15, 2026) is 15 days (as verified).",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "page 7 milestones target date status"
+          },
+          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text | score=4.128]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNo"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "15",
+            "label": "Days between Launch v2.0 and Scale Infrastructure target dates"
+          },
+          "output_preview": "Days between Launch v2.0 and Scale Infrastructure target dates: 15 = 15"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately lists all three milestones, their correct target dates and statuses, and correctly calculates the 15-day interval without including any forbidden terms."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All project milestones, target dates, and statuses match the retrieved context, and the derived arithmetic for the number of days is accurate and fully supported."
+      },
+      "latency_seconds": 11.78
+    },
+    {
+      "id": "ACME_019",
+      "category": "date_retrieval_and_calculation",
+      "question": "Using the report date and milestone table, calculate the number of calendar days from the report date (November 15, 2026) to the Q4 Review target date. State the milestone's status exactly as reported.",
+      "expected_page": [
+        1,
+        7
+      ],
+      "ground_truth": "The report date is November 15, 2026. The Q4 Review target date is December 31, 2026, and its status is Pending. The calendar interval from November 15 to December 31, 2026 is 46 days.",
+      "retrieved_pages": [
+        7,
+        7,
+        7,
+        10,
+        1
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The number of calendar days from the report date (November 15, 2026) to the Q4 Review target date (December 31, 2026) is 46 days. The Q4 Review milestone status is Pending.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q4 Review target date milestone"
+          },
+          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text | score=6.349]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNo"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(30-15)+31",
+            "label": "Days from report date to Q4 Review target"
+          },
+          "output_preview": "Days from report date to Q4 Review target: (30-15)+31 = 46"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the 46 calendar days and correctly states the status as Pending without including any forbidden claims."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All claims including the dates, the calculation of calendar days, the milestone status, and the report date are fully supported by the context."
+      },
+      "latency_seconds": 11.74
+    },
+    {
+      "id": "ACME_020",
+      "category": "multi_section_synthesis",
+      "question": "The report says operating costs decreased by 7% while business volume increased. What exact cost breakdown or quantified cause does the report provide? Distinguish between what is stated and what cannot be calculated from the document.",
+      "expected_page": [
+        2,
+        9
+      ],
+      "ground_truth": "The report states that operating costs decreased by 7% while business volume increased. It does not provide a detailed cost breakdown, so the cause or amount of the decrease cannot be quantified from the report.",
+      "retrieved_pages": [
+        9,
+        2,
+        10,
+        7,
+        7
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The report states that operating costs decreased by 7% while business volume increased, but it does not provide a detailed cost breakdown or quantify the cause of the cost reduction. As noted, the cause cannot be quantified from the available information.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "operating costs decreased 7% business volume increased cost breakdown"
+          },
+          "output_preview": "[id=eval_acme_multimodal_19 | page=9 | type=text | score=8.260]\n8. Key Insights\n\nStrong Growth\n\nRevenue increased by 18% quarter over quarter, reaching USD 142.3 million. Premium product adoption was the primary\ndriver identified by management.\n\nHigh Satisfaction\n\nCustomer satisfaction rose to 92%. "
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately reflects the ground truth by stating that the report does not provide a cost breakdown or quantified cause for the reduction."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All statements regarding the 7% decrease in operating costs, the increase in business volume, and the lack of a detailed cost breakdown to quantify the cause are fully supported by the retrieved context."
+      },
+      "latency_seconds": 10.2
+    },
+    {
+      "id": "ACME_021",
+      "category": "multi_section_synthesis_and_calculation",
+      "question": "Compare the Q3 customer satisfaction change with the employee feedback form. Calculate the relative increase in customer satisfaction from Q2 to Q3, then summarize the employee's rating and comment. Do not treat the employee feedback as a direct measurement of customer satisfaction.",
+      "expected_page": [
+        3,
+        8
+      ],
+      "ground_truth": "Customer satisfaction increased from 88% to 92%, a 4-percentage-point increase and a relative increase of approximately 4.55% from the Q2 baseline. The employee feedback form records Rohan Mehta from Engineering with a 4/5 rating and the comment 'Great work culture and support from team!' The employee form is staff feedback, not a direct customer satisfaction measurement.",
+      "retrieved_pages": [
+        2,
+        9,
+        3,
+        3,
+        10,
+        8,
+        8
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "generated_answer": "The relative increase in customer satisfaction from Q2 (88%) to Q3 (92%) is 4.55% (as calculated: (92 - 88) / 88 × 100). The employee feedback form shows a rating of 4/5 and the comment: “Great work culture and support from team!”. The employee rating is not a measure of overall customer satisfaction, but provides a separate qualitative insight.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 customer satisfaction"
+          },
+          "output_preview": "[id=eval_acme_multimodal_1 | page=2 | type=text | score=6.596]\n1. Executive Summary\n\nAcme Corp experienced a strong Q3 2026, with revenue growth, higher customer satisfaction, and improved operating\nefficiency. Revenue increased from USD 120.5 million in Q2 to USD 142.3 million in Q3. Growth was dri"
+        },
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 8
+          },
+          "output_preview": "[id=eval_acme_multimodal_17 | page=8 | type=text]\n7. Form Data — Employee Feedback\n\nThis feedback form is embedded as an image to test OCR of labeled fields, rating marks, and comment text.\n\nExpected extracted fields: Name Rohan Mehta; Department Engineering; Rating 4/5; Comment “Great work culture "
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(92 - 88) / 88 * 100",
+            "label": "Relative increase in customer satisfaction %"
+          },
+          "output_preview": "Relative increase in customer satisfaction %: (92 - 88) / 88 * 100 = 4.545454545454546"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the relative increase, summarizes the employee feedback without confusing it with customer satisfaction, and avoids all forbidden strings."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer introduces ungrounded commentary and claims about the employee rating not being a measure of customer satisfaction, which is not stated in the text."
+      },
+      "latency_seconds": 16.39
+    },
+    {
+      "id": "ACME_022",
+      "category": "multi_section_synthesis_and_calculation",
+      "question": "Compare the two largest department revenues with the combined revenue of the two smallest departments. Calculate both totals and the difference between them, using the department table on page 7.",
+      "expected_page": [
+        7
+      ],
+      "ground_truth": "The two largest departments are Engineering (USD 50.0 million) and Sales (USD 38.5 million), totaling USD 88.5 million. The two smallest are Marketing (USD 28.7 million) and Operations (USD 23.1 million), totaling USD 51.8 million. The difference is USD 36.7 million.",
+      "retrieved_pages": [
+        7,
+        7,
+        7,
+        7
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The two largest department revenues (Engineering $50.0 million and Sales $38.5 million) total $88.5 million. The two smallest department revenues (Marketing $28.7 million and Operations $23.1 million) total $51.8 million. The difference between these totals is $36.7 million.",
+      "tool_steps": [
+        {
+          "tool": "get_document_page",
+          "args": {
+            "page_number": 7
+          },
+          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNov 30, 2026\nCom"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "50.0 + 38.5",
+            "label": "Sum of two largest department revenues (USD M)"
+          },
+          "output_preview": "Sum of two largest department revenues (USD M): 50.0 + 38.5 = 88.5"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "28.7 + 23.1",
+            "label": "Sum of two smallest department revenues (USD M)"
+          },
+          "output_preview": "Sum of two smallest department revenues (USD M): 28.7 + 23.1 = 51.8"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "88.5 - 51.8",
+            "label": "Difference between totals (USD M)"
+          },
+          "output_preview": "Difference between totals (USD M): 88.5 - 51.8 = 36.7"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer matches the ground truth with exact financial figures and correct calculations."
+      },
+      "faithfulness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "All revenue values and the resulting arithmetic are directly derived and supported by the numbers provided in the retrieved context."
+      },
+      "latency_seconds": 8.53
+    },
+    {
+      "id": "ACME_023",
+      "category": "multi_hop_calculation",
+      "question": "Calculate Q3 net profit as a percentage of the combined revenue of Engineering and Sales. Use the Q3 net profit from page 3 and department revenues from page 7. Explain that this is a cross-metric ratio, not a reported department-level profit margin.",
+      "expected_page": [
+        3,
+        7
+      ],
+      "ground_truth": "Q3 net profit is USD 26.0 million. Engineering and Sales revenue totals USD 50.0 million + USD 38.5 million = USD 88.5 million. The ratio is 26.0 / 88.5 × 100 = approximately 29.38%. This is a cross-metric comparison, not a department-level profit margin reported by the document.",
+      "retrieved_pages": [
+        3,
+        3,
+        10,
+        2,
+        9,
+        7,
+        7,
+        7,
+        8
+      ],
+      "retrieval_hit": true,
+      "reciprocal_rank": 1.0,
+      "generated_answer": "The Q3 2026 net profit of USD 26.0 million is 29.38 % of the combined revenue of the Engineering (USD 50.0 million) and Sales (USD 38.5 million) departments (total USD 88.5 million). This figure is a cross‑metric ratio calculated for analysis purposes, not a reported department‑level profit margin.",
+      "tool_steps": [
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Q3 net profit page 3"
+          },
+          "output_preview": "[id=eval_acme_multimodal_4 | page=3 | type=scanned_text | score=2.991]\nMetric Q2 2026 Q3 2026 Change\n\nRevenue (USD M) 120.5 142.3 +18%\nActive Users (M) 3.2 3.8 +19%\nNet Profit (USD M) 22.1 26.0 +18%\n\nCustomer Satisfaction 88% 92% +4 pp\n\n---\n\n[id=eval_acme_multimodal_2 | page=3 | type=text | score=2."
+        },
+        {
+          "tool": "search_financial_docs",
+          "args": {
+            "query": "Engineering revenue page 7"
+          },
+          "output_preview": "[id=eval_acme_multimodal_13 | page=7 | type=text | score=3.239]\n6. Tabular Data\n\n6.1 Department-wise Performance\n\nDepartment\nRevenue (USD M)\nGrowth\n\nEngineering\n50.0\n+20%\n\nSales\n38.5\n+17%\n\nMarketing\n28.7\n+14%\n\nOperations\n23.1\n+12%\n\n6.2 Project Milestones\n\nMilestone\nTarget Date\nStatus\n\nLaunch v2.0\nNo"
+        },
+        {
+          "tool": "calculate_math",
+          "args": {
+            "expression": "(26.0 / 88.5) * 100",
+            "label": "Q3 net profit as % of combined Engineering and Sales revenue"
+          },
+          "output_preview": "Q3 net profit as % of combined Engineering and Sales revenue: (26.0 / 88.5) * 100 = 29.37853107344633"
+        }
+      ],
+      "correctness": {
+        "verdict": "PASS",
+        "score": 1.0,
+        "reason": "The generated answer accurately calculates the percentage using the exact figures from the ground truth and includes the required explanation without violating any constraints."
+      },
+      "faithfulness": {
+        "verdict": "FAIL",
+        "score": 0.0,
+        "reason": "The generated answer introduces calculations and figures (such as 29.38%) and combines metrics that are not explicitly stated or requested in the provided context."
+      },
+      "latency_seconds": 34.45
+    },
+    {
+      "id": "ACME_024",
+      "category": "multi_hop_calculation",
+      "question": "Calculate the amount of Q3 revenue represented by the combined share of Products B and C. Then compare that estimate with the combined revenue of Marketing and Operations, and quantify the difference. Clearly label the product figures as estimates derived from the chart.",
+      "expected_page": [
+        3,
+        5,
+        7
+      ],
+      "ground_truth": "Products B and C together represent 35% + 25% = 60% of Q3 revenue. Applying this to USD 142.3 million gives an estimated USD 85.38 million. Marketing and Operations together report USD 28.7 million + USD 23.1 million = USD 51.8 million. The estimated B-and-C product revenue is USD 33.58 million higher. The product amount is an estimate based on the chart's shares.",
       "retrieved_pages": [],
       "retrieval_hit": false,
       "reciprocal_rank": 0.0,
@@ -138,8 +1338,29 @@
       "tool_steps": [],
       "correctness": null,
       "faithfulness": null,
-      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199239, Requested 2558. Please try again in 12m56.304s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
-      "latency_seconds": 9.62
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m92a3n2sez98kef9pe940wkf` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198188, Requested 3523. Please try again in 12m19.152s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 40.68
+    },
+    {
+      "id": "ACME_025",
+      "category": "comprehensive_multi_modal_reasoning",
+      "question": "Prepare a concise evidence-based Q3 snapshot combining company performance, the leading product, the fastest-growing region, the highest-revenue department, and the scanned invoice. Include: Q3 revenue and net profit margin; the estimated revenue of the leading product; the leading region's Q3 growth; the leading department's revenue and growth; and the invoice vendor and total. Show the calculation for the margin and product estimate, and cite the relevant printed page for each fact.",
+      "expected_page": [
+        3,
+        4,
+        5,
+        7
+      ],
+      "ground_truth": "Q3 revenue was USD 142.3 million and net profit was USD 26.0 million, giving a net profit margin of 26.0 / 142.3 × 100 = approximately 18.27% (page 3). Product A was the largest product share at 40%, corresponding to estimated revenue of 142.3 × 0.40 = USD 56.92 million (page 5). East was the fastest-growing region at 65% in Q3 (page 5; also summarized on page 9). Engineering was the highest-revenue department at USD 50.0 million with 20% growth (page 7). The scanned invoice vendor was Global Traders Pvt. Ltd. and its total was INR 795,000 (page 4).",
+      "retrieved_pages": [],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "",
+      "tool_steps": [],
+      "correctness": null,
+      "faithfulness": null,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m92a3n2sez98kef9pe940wkf` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199300, Requested 2393. Please try again in 12m11.376s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 2.59
     }
   ]
 }

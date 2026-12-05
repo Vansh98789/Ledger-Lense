@@ -2,7 +2,7 @@ from typing import Any, Dict, List, Optional
 
 from langchain_core.tools import tool
 
-from app.db.chroma_intergration import DEFAULT_COLLECTION, _format_chunk, get_collection
+from app.db.chroma_integration import DEFAULT_COLLECTION, _format_chunk, get_collection
 from app.observability.tracer import observe
 
 

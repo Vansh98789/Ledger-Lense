@@ -2,7 +2,7 @@ from typing import Any, Dict, Union
 
 from app.chunking import chunk_document_items
 from app.clean_data import clean_extracted_items
-from app.db.chroma_intergration import DEFAULT_COLLECTION, upsert_chunks
+from app.db.chroma_integration import DEFAULT_COLLECTION, upsert_chunks
 from app.embedding import embed_texts
 from app.extract_data import extract_data
 

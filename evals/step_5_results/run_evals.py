@@ -18,7 +18,7 @@ if str(BACKEND_DIR) not in sys.path:
 from dotenv import load_dotenv
 load_dotenv(BACKEND_DIR / ".env")
 
-from app.db.chroma_intergration import get_collection
+from app.db.chroma_integration import get_collection
 from app.ingestion import ingest_document
 from app.retrieval import answer_question, retrieve
 from evals.step_3_graders.grader_engine import (

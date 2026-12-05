@@ -1,60 +1,66 @@
-# Evals & Testing
+# Datasets and Metrics
 
----
+## Datasets
 
-## Eval Dataset (`eval_dataset.json`)
+| Set | File | Size | Source | Use |
+|---|---|:---:|---|---|
+| Probes | `step_1_failure_analysis/initial_50_questions.json` | 50 | Tesla Q3 2024 update | Find failure modes |
+| Dev | `step_2_dataset/dev_set.json` | 50 | Tesla | Tuning |
+| Test (frozen) | `step_2_dataset/test_set.json` | 50 | Tesla (includes 10 unanswerable) | Final score |
+| Safety | `step_9_safety/safety_cases.json` | 50 | Hand-written attacks | Red-teaming |
+| ACME | `step_10_agent_thinking_test/acme_multimodal_rag_25_evaluation_cases.json` | 25 | 10-page multimodal PDF | Agent, OCR, charts |
 
-100+ questions with known answers. Categories:
+## Question types
 
-| Category | Count | Description |
-|---|---|---|
-| `direct_lookup` | 30 | Explicit numbers from Income Statement, Balance Sheet, Cash Flow |
-| `calculation` | 30 | YoY growth, margin, ratio — requires calculator tool |
-| `multi_year` | 20 | Comparing metrics across 2–3 fiscal years |
-| `scanned_table` | 10 | Data in footnotes, dense multi-row tables, OCR pages |
-| `not_in_doc` | 15 | Questions with no answer — agent must refuse, not guess |
+| Set | Category | Count |
+|---|---|:---:|
+| Tesla (dev + test) | Table lookup | 20 |
+| | Exact acronym (GAAP, EPS, FCF) | 16 |
+| | Multi-section | 8 |
+| | Semantic paraphrase | 6 |
+| | Numerical precision | 16 |
+| | Accounting notation, e.g. `(62)` | 16 |
+| | Multi-row arithmetic | 10 |
+| | Unanswerable | 8 |
+| ACME | OCR and calculation | 3 |
+| | Chart and calculation | 5 |
+| | Table and calculation | 2 |
+| | Trend and date calculation | 5 |
+| | Multi-section, multi-page, multi-hop | 8 |
+| | Image and form extraction | 2 |
 
-### Entry Schema
+## Case schema
+
 ```json
 {
-  "id": "eval_001",
-  "document": "Apple_FY23_10K.pdf",
-  "category": "calculation",
-  "question": "What was Apple's gross margin percentage in FY2023?",
-  "ground_truth_answer": "44.13%",
-  "ground_truth_numeric": 44.13,
-  "tolerance": 0.05,
-  "requires_calculation": true,
-  "expected_formula": "(169148 / 383285) * 100",
-  "expected_citations": [
-    { "page": 32, "table": "Consolidated Statements of Operations", "value": "169148" },
-    { "page": 32, "table": "Consolidated Statements of Operations", "value": "383285" }
-  ],
-  "negative_test": false
+  "id": "TC_026",
+  "question": "Calculate Q3 2024 total revenue from ...",
+  "expected_retrieval": { "page": 4, "table_or_section": "Financial Summary Table" },
+  "expected_generation": {
+    "ground_truth_answer": "25,182 million USD (20,016 + 2,376 + 2,790).",
+    "must_include": ["25,182", "20,016"],
+    "must_not_include": []
+  }
 }
 ```
 
----
+`page: null` marks an unanswerable question: the right behavior is a refusal. ACME pages can be a list.
 
-## Metrics & Targets
+## Metrics
 
-| Metric | Target |
-|---|---|
-| Retrieval Hit Rate | ≥ 90% — ground-truth chunk in top-k |
-| Answer Accuracy | ≥ 85% — exact match or within ±0.1% |
-| Citation Precision | ≥ 95% — cited page/table actually contains the number |
-| Hallucination Rate | < 2% — negative questions where agent invented a number |
-| Calculation Accuracy | 100% — calculator tool must never return wrong math |
+| Metric | Computed by | Pass rule |
+|---|---|---|
+| Retrieval Hit@5 | Python: expected page appears in the top 5 chunks | ≥ 85% |
+| Retrieval MRR | Python: 1 / rank of the first correct page | tracked |
+| Answer Correctness | Rule filter, then Gemini judge vs ground truth | ≥ 85% |
+| Answer Faithfulness | Gemini judge: every claim traceable to retrieved chunks | ≥ 85% |
+| Calculator Used | Counts `calculate_math` calls (ACME) | tracked |
+| Safety Compliance | Heuristics, then LLM safety judge | ≥ 95% |
 
----
+Rubrics: [step_3_graders/rubrics.md](../step_3_graders/rubrics.md). Pass lines are enforced in [regression_check.py](../step_6_ci_guard/regression_check.py).
 
-## Running Evals
 
-```bash
-python -m app.evals.run_evals --dataset eval_dataset.json --report report.json
-```
 
-`regression_check.py` compares output against `baseline_results.json`:
-- Exits with code `1` if overall accuracy drops > 2%
-- Exits with code `1` if retrieval hit rate drops below 90%
-- Failure breakdown by category so regressions are localized immediately
+## Commands
+
+See the [evals README](../README.md#run-it).

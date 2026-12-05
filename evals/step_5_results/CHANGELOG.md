@@ -17,7 +17,7 @@
 
 ## Run History
 
-### baseline — 2026-11-28
+### baseline - 2026-11-28
 - **Tag:** `baseline` (dev set)
 - **What Changed:** Nothing. Initial baseline run on unmodified pipeline.
 - **Scores:** Hit@5: 52.0% | Correctness: 48.0% | Faithfulness: 56.0% | MRR: 0.285
@@ -28,7 +28,7 @@
 
 ---
 
-### tuned_v1 — 2026-11-28
+### tuned_v1 - 2026-11-28
 - **Tag:** `tuned_v1_increase_number_of_chunks` (dev set)
 - **What Changed:**
   - `backend/app/retrieval/__init__.py`: Increased candidate pool `vector_k=15`, `bm25_k=15` (from 10).
@@ -37,17 +37,17 @@
 
 ---
 
-### tuned_v2 — 2026-11-28
+### tuned_v2 - 2026-11-28
 - **Tag:** `tuned_v2` (dev set)
 - **What Changed:**
   - `backend/app/retrieval/reranker.py`: Implemented hybrid CrossEncoder + BM25 score blending (`bm25_alpha=0.35`). Exact financial keywords now receive a direct boost over plain narrative text.
   - `backend/app/prompts/v2/qa_v2.txt`: Created version 2 prompt with strict precision rule (must state millions, never round to billions) and relaxed refusal condition (only refuse if topic is 100% absent).
 - **Scores (Retrieval Partial):** Hit@5 jumped from 52.0% → 76.0% on first 25 questions (fixed TC_007, TC_009, TC_024).
-- **Finding:** Identified deeper structural blocker on pages 4, 6, and 27 — PyMuPDF table extractor was dropping text labels and masking clean text blocks during ingestion.
+- **Finding:** Identified deeper structural blocker on pages 4, 6, and 27 - PyMuPDF table extractor was dropping text labels and masking clean text blocks during ingestion.
 
 ---
 
-### tuned_v3 — 2026-11-28 (Dev Set Target Smashed)
+### tuned_v3 - 2026-11-28 (Dev Set Target Smashed)
 - **Tag:** `tuned_v3` (dev set)
 - **What Changed:**
   1. `backend/app/extract_data.py`: Removed table bounding boxes from `page_ignore_rects`. Clean text blocks on table pages are now fully preserved instead of being discarded.
@@ -63,7 +63,7 @@
 
 ---
 
-### final_holdout — 2026-11-29 (Frozen Test Set Generalization 🏆)
+### final_holdout - 2026-11-29 (Frozen Test Set Generalization 🏆)
 - **Tag:** `final_holdout` (test set — 50 unseen questions)
 - **Dataset:** `test_set.json` (includes 10 unanswerable queries: future quarters, competitor data, and executive pay).
 - **Grader Updates in `grader_engine.py`:**

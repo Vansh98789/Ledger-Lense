@@ -1,6 +1,6 @@
 from typing import Any, Dict, List, Optional
 
-from app.db.chroma_intergration import DEFAULT_COLLECTION, query_chunks
+from app.db.chroma_integration import DEFAULT_COLLECTION, query_chunks
 from app.embedding import embed_query
 from app.retrieval.bm25 import bm25_search
 

@@ -1,37 +1,39 @@
-# Step 7: Production Observability & Tracing (Langfuse)
+# Step 7: Observability (Langfuse)
 
-## 1. Overview
-Step 7 instruments the entire LedgerLens RAG pipeline with distributed telemetry using **Langfuse**. It captures end-to-end request latencies, retrieval chunks, token counts, and costs.
+Every request is traced end to end: latency per stage, retrieved chunks, prompts, token counts. Screenshots and analysis: [monitor.md](monitor.md).
 
----
-
-## 2. Monitored Choke Points
-
-```text
-financial_qa_query (Root Trace)
-  │
-  ├── hybrid_retrieval (Search Span)
-  │     • Captures: search query, top_k, retrieved chunk IDs & page numbers
-  │
-  └── groq_generate_answer (Generation Span)
-        • Captures: system prompt, formatted context, completion, model name, tokens, latency
+```mermaid
+flowchart TD
+    Q[User request] --> R[financial_qa_query]
+    R --> RT[router_node]
+    R --> AG[financial_agent_graph]
+    AG --> T1[tool_search_financial_docs] --> HR[hybrid_retrieval]
+    AG --> T2[tool_get_document_page]
+    AG --> GA[groq_generate_answer]
+    R --> LF[(Langfuse)]
 ```
 
----
+| Span | Records |
+|---|---|
+| `financial_qa_query` | User, prompt version, end-to-end latency |
+| `router_node`, `financial_agent_graph`, `graph_*` | Route choice and each agent node |
+| `tool_*` | Tool calls (search, page lookup) |
+| `hybrid_retrieval` | Retrieved chunk ids, scores, pages |
+| `groq_generate_answer` | Prompt, context, answer, model, tokens |
 
-## 3. Quickstart Verification
+If Langfuse keys are missing, every `@observe` becomes a no-op and the app keeps working.
 
-To test tracing locally:
+## Verify
+
 ```powershell
-backend\.venv\Scripts\python.exe evals\step_7_monitoring\verify_tracing.py
+# from backend/
+uv run python ..\evals\step_7_monitoring\verify_tracing.py
 ```
 
-### Environment Configuration:
-Add your free project credentials in `backend/.env`:
 ```env
 LANGFUSE_PUBLIC_KEY=pk-lf-...
 LANGFUSE_SECRET_KEY=sk-lf-...
 LANGFUSE_HOST=https://cloud.langfuse.com
 ```
 
-*Note: If credentials are not set, the pipeline runs in graceful fallback mode without crashing.*
+Code: [`observability/tracer.py`](../../backend/app/observability/tracer.py).

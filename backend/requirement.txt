@@ -1,6 +1,0 @@
-langchain-groq
-langchain-core
-python-dotenv
-pymupdf
-"camelot-py[ml,ocr]"
-pytesseract

@@ -1,54 +1,25 @@
-                     Raw PDF Page
-                          │
-         ┌────────────────┴────────────────┐
-         │ 1. Is this a Scanned Page?      │
-         │    (Text character count < 50)  │
-         └────────────────┬────────────────┘
-                 NO       │       YES
-        ┌─────────────────┘       └─────────────────┐
-        ▼                                           ▼
-[Digital Extraction Path]                   [Full-Page OCR / VLM Path]
-  Step 2: Detect & Extract Tables             (Tesseract OCR / Vision LLM)
-          (pdfplumber / PyMuPDF)              Extracts text + tables visually
-          └── Save table bboxes
-                 │
-  Step 3: Detect & Extract Charts/Figures
-          (Vector graphics / Embedded images)
-          └── Send crop to VLM for summary
-          └── Save chart bboxes
-                 │
-  Step 4: Combine all bboxes into `ignore_rects`
-          ignore_rects = table_bboxes + chart_bboxes + image_bboxes
-                 │
-  Step 5: Extract Narrative Text Blocks
-          (PyMuPDF get_text("blocks"))
-          └── Skip blocks inside ignore_rects
-                 │
-                 ▼
-[ Unified Page Chunks with BBoxes ]
+﻿# Extraction
 
+Turns a PDF page into typed items (`text`, `table`, `chart`, `image`, `scanned_text`), each with `page_number`, `bbox`, `content`, `metadata`.
 
+```mermaid
+flowchart TD
+    P[PDF page] --> S{Under 50 words?}
+    S -- Yes: scanned --> O[Whole-page OCR<br/>Tesseract]
+    O --> OC{Avg confidence at least 65?}
+    OC -- Yes --> OT[Tesseract blocks]
+    OC -- No --> OV[Gemini VLM transcription]
+    S -- No: digital --> TB[Tables<br/>PyMuPDF find_tables]
+    OT --> V
+    OV --> V
+    TB --> V[Visual regions<br/>charts + embedded images]
+    V --> W{OCR crop has 20+ words?}
+    W -- Yes: invoice or form --> DOC[scanned_text chunk<br/>Tesseract, or VLM if confidence under 65]
+    W -- No: chart or diagram --> VLM[Gemini chart / image analysis]
+    V --> TX[Narrative text blocks]
+    DOC --> OUT[Typed items with bboxes]
+    VLM --> OUT
+    TX --> OUT
+```
 
-
-
-                           PDF Page
-                              │
-               Is word count < 50 words?
-                              │
-             ┌────────────────┴────────────────┐
-            NO                                YES
-             │                                 │
-     [Digital Text Page]               [Scanned / Image Page]
-  (Skip OCR, handled by               Renders page to 200 DPI image
-   text_extract & table_extract)      Runs Tesseract image_to_data
-                                               │
-                                 Is average confidence >= 80%?
-                                               │
-                                 ┌─────────────┴─────────────┐
-                                YES                         NO
-                                 │                           │
-                        [Tesseract Output]            [VLM Fallback]
-                       High confidence OCR         Routes image to Groq VLM
-                       with word/line bboxes       (llama-3.2-11b-vision-preview)
-                       method: 'tesseract'         using prompts/v1/vlm_ocr_v1.txt
-                                                   method: 'vlm_fallback'
+Scanned pages now also run the visual-region step. Before, charts on scanned pages were skipped and their values were lost.

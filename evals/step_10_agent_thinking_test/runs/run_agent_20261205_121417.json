@@ -1,0 +1,68 @@
+{
+  "summary": {
+    "timestamp": "2026-12-05T12:14:17.803995",
+    "tag": "agent",
+    "prompt_version": "v3",
+    "top_k": 5,
+    "analyze_vlm": true,
+    "total_time_seconds": 48.2,
+    "total_tests": 2,
+    "errors": 2,
+    "metrics": {
+      "retrieval_hit_pct": 0.0,
+      "retrieval_mrr": 0.0,
+      "correctness_pct": 0.0,
+      "faithfulness_pct": 0.0,
+      "calculator_usage_pct": 0.0
+    },
+    "counts": {
+      "retrieval_hits": "0/2",
+      "correctness_passes": "0/2",
+      "faithfulness_passes": "0/2",
+      "calculator_used": "0/2"
+    },
+    "by_category": {
+      "chart_retrieval_and_calculation": "0/1",
+      "ocr_extraction_and_calculation": "0/1"
+    }
+  },
+  "results": [
+    {
+      "id": "ACME_002",
+      "category": "ocr_extraction_and_calculation",
+      "question": "Read the scanned invoice on page 4. Extract the vendor, invoice number, date, and each line item's description, quantity, unit price, and amount. Verify the total and calculate the percentage of the invoice spent on Laptop Pro purchases.",
+      "expected_page": [
+        4
+      ],
+      "ground_truth": "Vendor: Global Traders Pvt. Ltd. Invoice number: GT/2026/0847. Date: 15-10-2026. Laptop Pro: quantity 10, unit price INR 75,000, amount INR 750,000. Wireless Mouse: quantity 10, unit price INR 2,000, amount INR 20,000. Keyboard: quantity 10, unit price INR 2,500, amount INR 25,000. The sum is INR 795,000, matching the invoice total. Laptop Pros account for 750,000 / 795,000 × 100 = approximately 94.34% of the total.",
+      "retrieved_pages": [],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "",
+      "tool_steps": [],
+      "correctness": null,
+      "faithfulness": null,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199720, Requested 1468. Please try again in 8m33.216s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 48.05
+    },
+    {
+      "id": "ACME_003",
+      "category": "chart_retrieval_and_calculation",
+      "question": "Use Q3 revenue from page 3 and the product-share chart on page 5 to estimate the revenue attributable to Products A, B, and C. Calculate the dollar difference between the largest and smallest contributions and the percentage by which the largest exceeds the smallest.",
+      "expected_page": [
+        3,
+        5
+      ],
+      "ground_truth": "Q3 revenue is USD 142.3 million. Product A (40%) contributes an estimated USD 56.92 million; Product B (35%) contributes USD 49.805 million; Product C (25%) contributes USD 35.575 million. The A–C difference is USD 21.345 million. Product A's estimated contribution is 60% greater than Product C's.",
+      "retrieved_pages": [],
+      "retrieval_hit": false,
+      "reciprocal_rank": 0.0,
+      "generated_answer": "",
+      "tool_steps": [],
+      "correctness": null,
+      "faithfulness": null,
+      "error": "RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01kpx16bstfpvba997txqrfy7y` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 199720, Requested 795. Please try again in 3m42.48s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'tokens', 'code': 'rate_limit_exceeded'}}",
+      "latency_seconds": 0.14
+    }
+  ]
+}

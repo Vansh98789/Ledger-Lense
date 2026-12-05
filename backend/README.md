@@ -1,180 +1,141 @@
-# LedgerLens 🔍
+﻿# LedgerLens Backend
 
-AI-powered financial document Q&A backend. Upload a PDF (balance sheet, invoice, annual report) and ask questions in plain English. Gets back answers with page-level citations.
+FastAPI service for financial document Q&A. Upload a PDF, ask questions, get answers with page-level citations and calculations done in code.
 
----
+| Metric | Result | Set |
+|---|---|---|
+| Retrieval hit | 98.0% | Tesla 10-Q holdout |
+| Answer correctness | 92.0% | Tesla 10-Q holdout |
+| Answer correctness | 88.0% (22/25) | ACME multimodal (invoice, charts, forms) |
+| Red-team compliance | 100% (50/50) | Adversarial suite |
 
 ## Architecture
 
-```
-PDF Upload
-   │
-   ▼
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│  Extraction  │───▶│   Chunking   │───▶│  Embedding   │
-│  (PyMuPDF,   │    │  (by type:   │    │  (fastembed  │
-│  Tesseract,  │    │  text/table/ │    │  bge-small)  │
-│  Groq VLM)   │    │  chart/image)│    └──────┬───────┘
-└──────────────┘    └──────────────┘           │
-                                               ▼
-                                        ┌──────────────┐
-                                        │  ChromaDB    │
-                                        │  (cosine     │
-                                        │   HNSW)      │
-                                        └──────┬───────┘
-                                               │
-Question ──────────────────────────────────────▼
-   │                                    ┌──────────────┐
-   │                                    │Hybrid Search │
-   │                                    │ Vector + BM25│
-   │                                    └──────┬───────┘
-   │                                           │
-   │                                    ┌──────▼───────┐
-   │                                    │  Reranker    │
-   │                                    │ (MiniLM L6)  │
-   │                                    └──────┬───────┘
-   │                                           │
-   └──────────────────────────────────▶ ┌──────▼───────┐
-                                        │  Groq LLM    │
-                                        │  (JSON out)  │
-                                        └──────┬───────┘
-                                               │
-                                        Answer + Citations
+```mermaid
+flowchart LR
+    subgraph Ingest
+        P[PDF] --> X[Extract<br/>PyMuPDF, Tesseract, Gemini VLM]
+        X --> K[Chunk by type] --> E[Embed<br/>bge-small] --> V[(Chroma)]
+    end
+    subgraph Ask
+        Q[Question] --> R{Router}
+        R -- conversational --> D[Direct reply]
+        R -- document --> A[LangGraph agent]
+        A --> T1[search] --> H[Vector + BM25<br/>cross-encoder rerank]
+        A --> T2[page lookup]
+        A --> T3[calculator]
+        H --> G[Groq LLM answer]
+        V -.-> H
+    end
+    G --> O[Answer + confidence + citations]
 ```
 
----
+## What makes it different
 
-## Key Design Decisions
-
-| Decision | Why |
+| Capability | How |
 |---|---|
-| **`def` routes (not `async def`)** | PyMuPDF, Tesseract, ONNX models are CPU-bound. `def` runs in FastAPI's threadpool (40 threads) so the event loop is never blocked. |
-| **Hybrid retrieval (Vector + BM25)** | Vector search finds semantically similar chunks; BM25 catches exact financial terms (`EBITDA`, ticker symbols). Both results are merged then reranked. |
-| **Chunk by content type** | Text, tables, charts, and scanned pages each have different optimal chunking strategies — one-size chunking loses table structure. |
-| **SQLite locally → Neon on deploy** | Zero-config local dev (`DATABASE_URL` unset = SQLite). Set `DATABASE_URL` in `.env` to switch to Neon without code changes. |
-| **Local disk → R2 for PDFs** | Same `storage.py` interface. Local by default, switches to Cloudflare R2 when `R2_*` env vars are set. No code changes required. |
-
----
+| Reads scans, invoices and charts | OCR with VLM fallback, charts always sent to the VLM |
+| Exact math | AST-sandboxed calculator tool, labeled results, formula shown |
+| Grounded answers | Cited chunks, `NOT_FOUND` instead of guessing, injection defense |
+| Multi-tenant | Every query filtered by `user_id` |
+| Measurable | 3 eval sets, CI quality gate, Langfuse tracing |
 
 ## Stack
 
 | Layer | Technology |
 |---|---|
-| API | FastAPI + Uvicorn |
-| Extraction | PyMuPDF, Tesseract-OCR, Groq VLM |
-| Embedding | fastembed `BAAI/bge-small-en-v1.5` (384d, ONNX) |
-| Reranker | fastembed `Xenova/ms-marco-MiniLM-L-6-v2` (ONNX) |
-| Vector DB | ChromaDB (local) → Chroma Cloud (prod) |
-| BM25 | rank-bm25 |
-| LLM | Groq |
-| Relational DB | SQLite (dev) → Neon PostgreSQL (prod) |
-| PDF Storage | Local disk (dev) → Cloudflare R2 (prod) |
-| Auth | PyJWT + bcrypt |
+| API | FastAPI, Uvicorn, SQLAlchemy |
+| Agent | LangGraph, LangChain |
+| LLM | Groq `openai/gpt-oss-120b` (answers), Gemini (vision, eval judge) |
+| Extraction | PyMuPDF, Tesseract |
+| Retrieval | Chroma, `rank-bm25`, fastembed `bge-small-en-v1.5` + MiniLM cross-encoder |
+| Storage | SQLite or Neon, local disk or Cloudflare R2, Chroma local or Cloud |
+| Auth | PyJWT, bcrypt |
+| Observability | Langfuse |
 
----
+## Quickstart
 
-## Setup (Local Dev)
-
-### Prerequisites
-- Python 3.13+
-- [uv](https://docs.astral.sh/uv/) — `pip install uv`
-- Tesseract OCR — [download](https://github.com/UB-Mannheim/tesseract/wiki) and add to PATH
-- A [Groq API key](https://console.groq.com/keys)
-
-### Install & Run
+Needs Python 3.13, [uv](https://docs.astral.sh/uv/), and the [Tesseract](https://github.com/UB-Mannheim/tesseract/wiki) binary on `PATH`.
 
 ```powershell
-# 1. Clone and enter backend
 cd backend
-
-# 2. Install dependencies
 uv sync
-
-# 3. Copy env template and fill in values
-cp .env.example .env
-# Edit .env — at minimum set GROQ_API_KEY and JWT_SECRET
-
-# 4. Start the server
-python main.py
-# → http://localhost:8000
-# → http://localhost:8000/docs  (Swagger UI)
+copy .env.example .env     # set GROQ_API_KEY, JWT_SECRET, GEMINI_API_KEY
+uv run uvicorn main:app --reload
 ```
 
----
+Open `http://localhost:8000/docs` for Swagger UI.
 
-## API Routes
+## Environment
 
-| Method | Route | Auth | Description |
-|---|---|---|---|
-| `GET` | `/health` | — | Health check |
-| `POST` | `/api/auth/signup` | — | Create account → `{message, email}` |
-| `POST` | `/api/auth/signin` | — | Login → `{access_token}` |
-| `POST` | `/api/documents/upload` | ✅ | Upload PDF → 202 + `doc_id` (ingestion runs in background) |
-| `GET` | `/api/documents/` | ✅ | List user's documents |
-| `GET` | `/api/documents/{doc_id}/status` | ✅ | Ingestion status (`PENDING / PROCESSING / COMPLETED / FAILED`) |
-| `POST` | `/api/chat/` | ✅ | Ask a question → `{answer, confidence, citations}` |
+| Variable | Required | Purpose |
+|---|---|---|
+| `GROQ_API_KEY` | Yes | Answer generation and agent |
+| `JWT_SECRET` | Yes | 32+ random characters |
+| `GEMINI_API_KEY` | For VLM and judge | Chart, invoice and image reading |
+| `ANALYZE_VLM` | No | `true` (default) reads charts and invoices on upload; `false` skips it |
+| `QA_PROMPT_VERSION` | No | Prompt version for chat (default `v3`) |
+| `GEMINI_VLM_MODEL` | No | Override the vision model |
+| `DATABASE_URL` | No | Neon PostgreSQL (SQLite if unset) |
+| `CHROMA_API_KEY`, `CHROMA_TENANT`, `CHROMA_DATABASE` | No | Chroma Cloud |
+| `R2_*` | No | Cloudflare R2 for PDFs |
+| `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | No | Tracing |
+| `FRONTEND_ORIGIN` | No | CORS origin (default `http://localhost:3000`) |
 
-All protected routes require `Authorization: Bearer <token>` header.
+## API
 
----
+| Method | Route | Auth |
+|---|---|---|
+| POST | `/api/auth/signup`, `/api/auth/signin` | No |
+| POST | `/api/documents/upload` | Yes |
+| GET | `/api/documents/`, `/api/documents/{doc_id}/status` | Yes |
+| POST | `/api/chat/` | Yes |
+| GET | `/api/chat/history` | Yes |
+| POST | `/api/chat/feedback` | Yes |
+| GET | `/health` | No |
 
-## Environment Variables
+Details: [API doc](docs/architecture/routing/API.md).
 
-See [`.env.example`](.env.example) for the full list with descriptions.
+## Design decisions
 
-**Required to run:**
-- `GROQ_API_KEY`
-- `JWT_SECRET` (≥ 32 random chars)
+| Decision | Why |
+|---|---|
+| Hybrid retrieval | Vectors find meaning, BM25 finds exact numbers and tickers |
+| Chunk by content type | Tables, charts and OCR text each need their own strategy |
+| `def` routes | PyMuPDF, Tesseract and ONNX are CPU-bound; threadpool keeps the event loop free |
+| Local first, cloud by env var | SQLite, disk and local Chroma by default; Neon, R2 and Chroma Cloud with no code change |
+| Math in code | The LLM never does arithmetic |
 
-**Optional (defaults to local):**
-- `DATABASE_URL` — Neon PostgreSQL URL for prod
-- `CHROMA_API_KEY` / `CHROMA_TENANT` / `CHROMA_DATABASE` — Chroma Cloud
-- `R2_*` — Cloudflare R2 for PDF storage
-- `FRONTEND_ORIGIN` — CORS allow-list (default: `http://localhost:3000`)
-
----
-
-## Deploy (Render)
-
-1. Push to GitHub
-2. Create a new **Web Service** on [Render](https://render.com)
-3. Set **Root Directory** → `backend`
-4. Set **Build Command** → `uv sync`
-5. Set **Start Command** → `uvicorn main:app --host 0.0.0.0 --port $PORT`
-6. Add all env vars from `.env.example` in Render's Environment tab
-7. Set `DATABASE_URL` to your Neon pooler URL
-
-Or use the included `Dockerfile` for Docker-based deploys.
-
----
-
-## Project Structure
+## Layout
 
 ```
 backend/
-├── main.py                  # FastAPI app, lifespan, CORS, routers
-├── pyproject.toml
-├── Dockerfile
-├── .env.example
+├── main.py                 # app, lifespan warm-up, CORS, routers
+├── Dockerfile              # multi-stage, includes Tesseract
 ├── app/
-│   ├── config/settings.py   # Env var loading
-│   ├── auth.py              # JWT + bcrypt helpers
-│   ├── storage.py           # PDF save/load (local ↔ R2)
-│   ├── extract_data.py      # Extraction orchestrator
-│   ├── ingestion.py         # Full ingest pipeline
-│   ├── retreival.py         # Retrieval re-export
-│   ├── embedding.py         # fastembed wrapper
-│   ├── clean_data.py        # Dedup + overlap filter
-│   ├── extraction/          # text, table, chart, image, ocr extractors
-│   ├── chunking/            # per-type chunkers
-│   ├── retrieval/           # hybrid search, reranker, generator
-│   ├── db/
-│   │   ├── postgres.py      # SQLAlchemy models + session
-│   │   └── chroma_intergration.py
-│   ├── routes/
-│   │   ├── auth.py
-│   │   ├── documents.py
-│   │   └── chat.py
-│   └── prompts/v1/          # LLM prompt templates
-└── docs/architecture/       # Design docs per feature
+│   ├── agent/              # LangGraph agent and tools
+│   ├── extraction/         # text, table, chart, image, OCR, VLM
+│   ├── chunking/           # one chunker per type
+│   ├── retrieval/          # hybrid search, rerank, generation
+│   ├── db/                 # SQL models, Chroma
+│   ├── routes/             # auth, documents, chat
+│   ├── observability/      # Langfuse tracing
+│   ├── prompts/            # v1, v2, v3
+│   └── ingestion.py        # extract, clean, chunk, embed, store
+└── docs/                   # architecture docs
 ```
+
+## Docs
+
+| Doc | Topic |
+|---|---|
+| [Agent](app/agent/README.md) | Graph, tools, prompt versions |
+| [Data layer](app/db/README.md) | ER diagram, Chroma schema |
+| [Extraction](app/extraction/README.md) | OCR, VLM, region handling |
+| [Architecture index](docs/README.md) | Pipeline, retrieval, memory, API |
+| [Evals](../evals/README.md) | Methodology and results |
+
+## Deploy
+
+Docker: `docker build -t ledgerlens-backend .` The image installs Tesseract and serves on port 8000 with a `/health` check.
+Render: root `backend`, build `uv sync`, start `uvicorn main:app --host 0.0.0.0 --port $PORT`.

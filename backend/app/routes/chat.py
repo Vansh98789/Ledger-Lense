@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import get_current_user
 from app.db.postgres import ChatMessage, ChatSession, get_db
-from app.retreival import answer_question
+from app.retrieval import answer_question
 from app.retrieval.generator import summarize_messages
 from app.observability.tracer import LANGFUSE_ENABLED
 
@@ -19,6 +19,10 @@ router = APIRouter(prefix="/api/chat", tags=["chat"])
 
 RECENT_WINDOW = 5
 SUMMARIZE_THRESHOLD = 1
+
+# Prompt version used by the live app. v3 is the version the evals measured;
+# override with QA_PROMPT_VERSION to compare versions.
+QA_PROMPT_VERSION = os.getenv("QA_PROMPT_VERSION", "v3")
 
 
 class ChatRequest(BaseModel):
@@ -154,6 +158,7 @@ def chat(
         doc_ids=req.doc_ids,
         summary=session.summary,
         history=history,
+        prompt_version=QA_PROMPT_VERSION,
     )
 
     citations_raw = result.get("citations", [])

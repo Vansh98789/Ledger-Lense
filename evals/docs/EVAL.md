@@ -1,17 +1,34 @@
-# Eval Process (How to Run & Improve)
+# Eval Methodology
 
-Ordered steps to build and maintain a trustworthy eval loop.
+How quality is measured, improved and protected. Each phase produced a saved artifact.
 
-| # | Phase | What to do | Output |
+```mermaid
+flowchart TD
+    A[Find failures] --> B[Build golden set<br/>dev + frozen test]
+    B --> C[Write graders]
+    C --> D[Validate judge vs humans]
+    D --> E[Run, diagnose, tune on dev]
+    E --> F{Dev passes gate?}
+    F -- No --> E
+    F -- Yes --> G[Score once on frozen test]
+    G --> H[CI gate on every PR]
+    H --> I[Trace in production]
+    I --> J[User feedback]
+    J --> K[Triage and promote failures]
+    K --> B
+```
+
+## Phases
+
+| # | Phase | Output | Evidence |
 |---|---|---|---|
-| 1 | Find failures | Read 50 real outputs, list how the system breaks | `failure_analysis.md`: 5–10 failure types with 2 real examples each |
-| 2 | Build test set | Write 100+ questions with correct answers | `eval_dataset.json` covering all categories |
-| 3 | Write graders | Checks for relevance, faithfulness, correctness, coherence | `graders.md`: rubric + judge prompt per dimension |
-| 4 | Validate judges | Label 50 examples yourself, compare with the judge | `judge_validation.md`: agreement %, what you fixed |
-| 5 | Run & diagnose | Score the system, read the worst 20 outputs | `results_v1.md`: scores table + root causes |
-| 6 | Regression guard | Auto-run evals on every change with pass thresholds | GitHub Actions file + `ci.md` |
-| 7 | Monitor | Add Langfuse/LangSmith tracing | Trace screenshots + latency/cost dashboard |
-| 8 | Close the loop | Add production failures back into the test set | `changelog.md`: before/after scores |
-| 9 | Safety | Test prompt injection, PII leaks, out-of-scope questions | `safety_report.md`: attacks tried + results |
-
-
+| 1 | Find failures | 4 root causes across 27 failed probes | [notes/01](../../notes/01_failure_analysis.md) |
+| 2 | Golden dataset | 50 dev + 50 frozen test questions | [notes/02](../../notes/02_dataset.md) |
+| 3 | Graders | Retrieval (rules), correctness and faithfulness (LLM judge) | [notes/03](../../notes/03_graders.md) |
+| 4 | Judge validation | 88% agreement with human labels | [notes/04](../../notes/04_judge_validation.md) |
+| 5 | Run and tune | Hit@5 52% to 98%, correctness 48% to 96% (dev) | [changelog](../step_5_results/CHANGELOG.md) |
+| 6 | Regression guard | GitHub Action, 85% gate | [notes/06](../../notes/06_ci.md) |
+| 7 | Monitoring | Langfuse traces, per-span latency | [monitor](../step_7_monitoring/monitor.md) |
+| 8 | Feedback loop | Thumbs-down to reviewed test case | [README](../step_8_feedback_loop/README.md) |
+| 9 | Safety | 50 attacks, 50 safe | [report](../step_9_safety/safety_report.md) |
+| 10 | Agent test | 25 multimodal cases, correctness 0% to 88% | [changelog](../step_10_agent_thinking_test/CHANGELOG.md) |

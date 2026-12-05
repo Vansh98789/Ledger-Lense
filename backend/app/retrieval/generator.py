@@ -1,4 +1,4 @@
-import json
+﻿import json
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -192,7 +192,7 @@ def generate_answer(
     }
 
 
-def not_need_retreival(
+def not_need_retrieval(
     query: str,
     prompt_version: str = "v1",
     summary: Optional[str] = None,
