@@ -1,12 +1,16 @@
-# Render Blueprint for the LedgerLens backend (free plan, no card).
+# Render Blueprint for LedgerLens (free plans, no card).
 # Render looks for this file at the repo root, named render.yaml.
 #
-# The frontend is NOT here. Render gives a workspace only 750 free instance
-# hours a month, which covers one always-on service (about 744 h), not two.
-# Deploy the frontend on Vercel instead (see the deploy guide).
+# Two services, both on Render:
+#   ledgerlens-api  Docker web service (FastAPI). Free web services get 750
+#                   instance hours a month per workspace, enough for ONE
+#                   always-on service (~744 h), so only the backend uses them.
+#   ledgerlens-web  Static Site (Next.js exported to plain files). Static
+#                   sites are served from a CDN and never spin down, so they
+#                   need no keep-alive pings.
 #
-# A free service spins down after 15 minutes without traffic and its disk is
-# wiped on every restart, so all state lives in external services:
+# A free web service spins down after 15 minutes without traffic and its disk
+# is wiped on every restart, so all state lives in external services:
 #   DATABASE_URL   -> Postgres (Neon)
 #   CHROMA_*       -> Chroma Cloud (vector store)
 #   R2_*           -> S3-compatible storage for PDFs (Backblaze B2)
@@ -63,9 +67,27 @@ services:
         sync: false
       - key: R2_BUCKET_NAME
         sync: false
-      # Production URL of the Vercel frontend, no trailing slash
-      # (e.g. https://ledgerlens.vercel.app). Used for the CORS allow-list.
+      # URL of the ledgerlens-web static site, no trailing slash
+      # (e.g. https://ledgerlens-web.onrender.com). Used for the CORS allow-list.
       - key: FRONTEND_ORIGIN
         sync: false
       # Optional Langfuse tracing: add LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY
       # (and LANGFUSE_HOST if self-hosted) in the dashboard when you want traces.
+
+  # --------------------------------------------------------------- frontend
+  - type: web
+    name: ledgerlens-web
+    runtime: static
+    rootDir: frontend
+    # STATIC_EXPORT=true makes next.config.ts emit plain files into ./out
+    buildCommand: npm ci && STATIC_EXPORT=true npm run build
+    staticPublishPath: out
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      # URL of the ledgerlens-api service, no trailing slash
+      # (e.g. https://ledgerlens-api.onrender.com). Baked into the files at
+      # build time, so redeploy the static site after changing it.
+      - key: NEXT_PUBLIC_API_URL
+        sync: false
