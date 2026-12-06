@@ -46,7 +46,8 @@ app.include_router(documents_router)
 app.include_router(chat_router)
 
 
-@app.get("/health", tags=["health"])
+# HEAD is allowed because uptime monitors (e.g. UptimeRobot) often probe with it.
+@app.api_route("/health", methods=["GET", "HEAD"], tags=["health"])
 def health():
     return {"status": "ok"}
 
